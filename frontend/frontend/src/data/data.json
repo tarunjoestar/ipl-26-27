@@ -1,0 +1,192 @@
+{
+  "adminPass": "admin123",
+  "teams": [
+    {
+      "id": "csk",
+      "name": "Chennai Super Kings",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/csk.png",
+      "color": "linear-gradient(135deg, #F9CD05 0%, #F49E1E 100%)"
+    },
+    {
+      "id": "mi",
+      "name": "Mumbai Indians",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/mi.png",
+      "color": "linear-gradient(135deg, #004BA0 0%, #002D63 100%)"
+    },
+    {
+      "id": "rcb",
+      "name": "Royal Challengers Bangalore",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/rcb.png",
+      "color": "linear-gradient(135deg, #EC1C24 0%, #2B2A29 100%)"
+    },
+    {
+      "id": "kkr",
+      "name": "Kolkata Knight Riders",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/kkr.png",
+      "color": "linear-gradient(135deg, #3A225D 0%, #B3A123 100%)"
+    },
+    {
+      "id": "srh",
+      "name": "Sunrisers Hyderabad",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/srh.png",
+      "color": "linear-gradient(135deg, #F7A721 0%, #E85D1E 100%)"
+    },
+    {
+      "id": "dc",
+      "name": "Delhi Capitals",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/dc.png",
+      "color": "linear-gradient(135deg, #00008B 0%, #B9253C 100%)"
+    },
+    {
+      "id": "pbks",
+      "name": "Punjab Kings",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/pbks.png",
+      "color": "linear-gradient(135deg, #DD1F2D 0%, #DCDDDF 100%)"
+    },
+    {
+      "id": "rr",
+      "name": "Rajasthan Royals",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/rr.png",
+      "color": "linear-gradient(135deg, #EA1A85 0%, #001D48 100%)"
+    },
+    {
+      "id": "gt",
+      "name": "Gujarat Titans",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/gt.png",
+      "color": "linear-gradient(135deg, #1B2133 0%, #B68E56 100%)"
+    },
+    {
+      "id": "lsg",
+      "name": "Lucknow Super Giants",
+      "budget": 6000,
+      "players": [],
+      "logo": "/teams/lsg.png",
+      "color": "linear-gradient(135deg, #00A0E3 0%, #A6D0DD 100%)"
+    }
+  ],
+  "unsoldPlayers": [
+    {
+      "id": "p1",
+      "name": "Virat Kohli",
+      "role": "Batsman",
+      "basePrice": 200,
+      "stats": "AVG: 37.2, SR: 130.4, 100s: 7"
+    },
+    {
+      "id": "p2",
+      "name": "Rohit Sharma",
+      "role": "Batsman",
+      "basePrice": 200,
+      "stats": "AVG: 29.6, SR: 130.0, 100s: 1"
+    },
+    {
+      "id": "p3",
+      "name": "Jasprit Bumrah",
+      "role": "Bowler",
+      "basePrice": 200,
+      "stats": "Eco: 7.4, Wkts: 145, Best: 5/10"
+    },
+    {
+      "id": "p4",
+      "name": "Hardik Pandya",
+      "role": "All-Rounder",
+      "basePrice": 200,
+      "stats": "SR: 145.8, Wkts: 53"
+    },
+    {
+      "id": "p5",
+      "name": "Ravindra Jadeja",
+      "role": "All-Rounder",
+      "basePrice": 200,
+      "stats": "AVG: 26.4, SR: 128.6, Wkts: 152"
+    },
+    {
+      "id": "p6",
+      "name": "MS Dhoni",
+      "role": "Wicketkeeper",
+      "basePrice": 200,
+      "stats": "AVG: 39.1, SR: 135.9, Catches: 142"
+    },
+    {
+      "id": "p7",
+      "name": "Ben Stokes",
+      "role": "All-Rounder",
+      "basePrice": 200,
+      "stats": "SR: 134.0, Wkts: 28"
+    },
+    {
+      "id": "p8",
+      "name": "Jos Buttler",
+      "role": "Wicketkeeper",
+      "basePrice": 200,
+      "stats": "AVG: 37.9, SR: 148.3, 100s: 5"
+    },
+    {
+      "id": "p9",
+      "name": "David Warner",
+      "role": "Batsman",
+      "basePrice": 200,
+      "stats": "AVG: 41.5, SR: 139.9, 100s: 4"
+    },
+    {
+      "id": "p10",
+      "name": "Rashid Khan",
+      "role": "Bowler",
+      "basePrice": 200,
+      "stats": "Eco: 6.6, Wkts: 139, Best: 4/24"
+    },
+    {
+      "id": "p11",
+      "name": "Glenn Maxwell",
+      "role": "All-Rounder",
+      "basePrice": 200,
+      "stats": "SR: 157.6, Wkts: 31"
+    },
+    {
+      "id": "p12",
+      "name": "Kagiso Rabada",
+      "role": "Bowler",
+      "basePrice": 200,
+      "stats": "Eco: 8.4, Wkts: 106"
+    },
+    {
+      "id": "p13",
+      "name": "Andre Russell",
+      "role": "All-Rounder",
+      "basePrice": 200,
+      "stats": "SR: 174.0, Wkts: 96"
+    },
+    {
+      "id": "p14",
+      "name": "Trent Boult",
+      "role": "Bowler",
+      "basePrice": 200,
+      "stats": "Eco: 8.2, Wkts: 105"
+    },
+    {
+      "id": "p15",
+      "name": "Shubman Gill",
+      "role": "Batsman",
+      "basePrice": 200,
+      "stats": "AVG: 37.7, SR: 134.0, 100s: 3"
+    }
+  ]
+}
