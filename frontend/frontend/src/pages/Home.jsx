@@ -4,7 +4,7 @@ import { loginUser, resetAuctionData } from '../services/api';
 
 const Home = () => {
     const navigate = useNavigate();
-    
+
     // --- AUTH STATE ---
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showResetModal, setShowResetModal] = useState(false);
@@ -15,8 +15,8 @@ const Home = () => {
     // --- CAROUSEL STATE ---
     const [currentSlide, setCurrentSlide] = useState(0);
     const slides = [
-        "/slide1.jpg", 
-        "/slide2.jpg", 
+        "/slide1.jpg",
+        "/slide2.jpg",
         "/slide3.jpg"
     ];
 
@@ -61,7 +61,7 @@ const Home = () => {
 
     const handleResetSubmit = async () => {
         if (resetPass === 'admin123') {
-            if(confirm("Are you sure? This will delete all auction progress.")) {
+            if (confirm("Are you sure? This will delete all auction progress.")) {
                 await resetAuctionData();
                 setShowResetModal(false);
             }
@@ -75,15 +75,15 @@ const Home = () => {
             position: 'relative',
             height: 'calc(100vh - 90px)', // Full height minus Navbar
             overflow: 'hidden',
-            display: 'flex', 
-            justifyContent: 'center', 
+            display: 'flex',
+            justifyContent: 'center',
             alignItems: 'center',
             color: 'white'
         }}>
-            
+
             {/* --- 1. BACKGROUND SLIDESHOW --- */}
             {slides.map((slide, index) => (
-                <div 
+                <div
                     key={index}
                     style={{
                         position: 'absolute',
@@ -97,7 +97,7 @@ const Home = () => {
                     }}
                 />
             ))}
-            
+
             {/* Dark Overlay (to make text readable) */}
             <div style={{
                 position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
@@ -107,20 +107,26 @@ const Home = () => {
 
             {/* --- 2. MAIN CONTENT (Title & Button) --- */}
             <div style={{ position: 'relative', zIndex: 10, textAlign: 'center' }}>
-                <h1 style={{ 
-                    fontSize: '5rem', margin: '0 0 20px 0', 
+                <h1 style={{
+                    fontSize: '2.5rem', color: '#f0f0f0', marginBottom: '10px',
+                    textTransform: 'uppercase', letterSpacing: '3px'
+                }}>
+                    E-Cell Promotions and Outreach
+                </h1>
+                <p style={{
+                    fontSize: '1.5rem', color: '#f0f0f0', marginBottom: '10px',
+                    textTransform: 'uppercase', letterSpacing: '2px'
+                }}>
+                    presents
+                </p>
+                <p style={{
+                    fontSize: '5rem', margin: '0 0 20px 0',
                     textShadow: '0 0 30px #00c6ff', fontWeight: '800'
                 }}>
                     IPL 2026
-                </h1>
-                <p style={{ 
-                    fontSize: '1.5rem', color: '#f0f0f0', marginBottom: '40px',
-                    textTransform: 'uppercase', letterSpacing: '3px'
-                }}>
-                    Official Auction Simulator
                 </p>
-                
-                <button 
+
+                <button
                     onClick={handleStartClick}
                     style={{
                         padding: '15px 50px', fontSize: '1.5rem', fontWeight: 'bold',
@@ -146,9 +152,9 @@ const Home = () => {
 
 
             {/* --- 3. CONTROLS (Arrows) --- */}
-            
+
             {/* Left Arrow */}
-            <div 
+            <div
                 onClick={prevSlide}
                 style={{ ...arrowStyle, left: '20px' }}
             >
@@ -156,7 +162,7 @@ const Home = () => {
             </div>
 
             {/* Right Arrow */}
-            <div 
+            <div
                 onClick={nextSlide}
                 style={{ ...arrowStyle, right: '20px' }}
             >
@@ -166,11 +172,11 @@ const Home = () => {
 
             {/* --- 4. INDICATORS (Dots) --- */}
             <div style={{
-                position: 'absolute', bottom: '30px', left: '50%', 
+                position: 'absolute', bottom: '30px', left: '50%',
                 transform: 'translateX(-50%)', display: 'flex', gap: '15px', zIndex: 10
             }}>
                 {slides.map((_, index) => (
-                    <div 
+                    <div
                         key={index}
                         onClick={() => goToSlide(index)}
                         style={{
@@ -185,9 +191,9 @@ const Home = () => {
 
 
             {/* --- 5. MODALS (Login & Reset) --- */}
-            
+
             {/* Reset Button (Top Right) */}
-            <button 
+            <button
                 onClick={() => setShowResetModal(true)}
                 style={{
                     position: 'absolute', top: '20px', right: '20px',
@@ -202,7 +208,7 @@ const Home = () => {
             {showLoginModal && (
                 <div style={modalOverlay}>
                     <div style={modalBox}>
-                        <h2 style={{color:'#333'}}>Admin Login</h2>
+                        <h2 style={{ color: '#333' }}>Admin Login</h2>
                         <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} style={inputStyle} />
                         <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} style={inputStyle} />
                         <button onClick={handleLoginSubmit} style={btnStyle}>Login</button>
@@ -215,9 +221,9 @@ const Home = () => {
             {showResetModal && (
                 <div style={modalOverlay}>
                     <div style={modalBox}>
-                        <h2 style={{color:'#d32f2f'}}>⚠️ RESET DATA</h2>
+                        <h2 style={{ color: '#d32f2f' }}>⚠️ RESET DATA</h2>
                         <input type="password" placeholder="Admin Password" onChange={e => setResetPass(e.target.value)} style={inputStyle} />
-                        <button onClick={handleResetSubmit} style={{...btnStyle, background:'#d32f2f'}}>Reset</button>
+                        <button onClick={handleResetSubmit} style={{ ...btnStyle, background: '#d32f2f' }}>Reset</button>
                         <button onClick={() => setShowResetModal(false)} style={cancelStyle}>Cancel</button>
                     </div>
                 </div>
@@ -247,10 +253,10 @@ const arrowStyle = {
     transition: 'background 0.3s'
 };
 
-const modalOverlay = { position:'fixed', top:0, left:0, width:'100%', height:'100%', background:'rgba(0,0,0,0.8)', display:'flex', justifyContent:'center', alignItems:'center', zIndex:2000 };
-const modalBox = { background:'white', padding:'30px', borderRadius:'10px', width:'300px', textAlign:'center' };
-const inputStyle = { width:'100%', padding:'10px', margin:'10px 0', borderRadius:'5px', border:'1px solid #ccc' };
-const btnStyle = { width:'100%', padding:'10px', background:'#1e3c72', color:'white', border:'none', borderRadius:'5px', marginTop:'10px', cursor:'pointer' };
-const cancelStyle = { ...btnStyle, background:'#ccc', color:'#333' };
+const modalOverlay = { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 };
+const modalBox = { background: 'white', padding: '30px', borderRadius: '10px', width: '300px', textAlign: 'center' };
+const inputStyle = { width: '100%', padding: '10px', margin: '10px 0', borderRadius: '5px', border: '1px solid #ccc' };
+const btnStyle = { width: '100%', padding: '10px', background: '#1e3c72', color: 'white', border: 'none', borderRadius: '5px', marginTop: '10px', cursor: 'pointer' };
+const cancelStyle = { ...btnStyle, background: '#ccc', color: '#333' };
 
 export default Home;

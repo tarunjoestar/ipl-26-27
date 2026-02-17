@@ -5,6 +5,7 @@ import Auction from './pages/Auction';
 import Teams from './pages/Teams';
 import Fixtures from './pages/Fixtures';
 import Rules from './pages/Rules';
+import Matches from './pages/Matches';
 import { AuctionProvider } from './context/AuctionContext';
 import TeamDetail from './pages/TeamDetail';
 
@@ -17,11 +18,12 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/auction" element={<Auction />} />
           <Route path="/teams" element={<Teams />} />
-          
+
           {/* Add this new route for dynamic team pages */}
           <Route path="/team/:id" element={<TeamDetail />} />
-          
+
           <Route path="/fixtures" element={<Fixtures />} />
+          <Route path="/matches" element={<Matches />} />
           <Route path="/rules" element={<Rules />} />
         </Routes>
       </Router>
