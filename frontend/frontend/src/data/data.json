@@ -121,7 +121,7 @@
     {
       "id": "p6",
       "name": "MS Dhoni",
-      "role": "Wicketkeeper",
+      "role": "WK-Batter",
       "basePrice": 200,
       "stats": "AVG: 39.1, SR: 135.9, Catches: 142"
     },
@@ -135,7 +135,7 @@
     {
       "id": "p8",
       "name": "Jos Buttler",
-      "role": "Wicketkeeper",
+      "role": "WK-Batter",
       "basePrice": 200,
       "stats": "AVG: 37.9, SR: 148.3, 100s: 5"
     },

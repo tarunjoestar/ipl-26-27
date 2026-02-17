@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuction } from '../context/AuctionContext';
 
 const CRITERIA_LABELS = ['CRITERIA 1', 'CRITERIA 2', 'GRAND FINAL'];
@@ -8,6 +9,7 @@ const CRITERIA2_MATCHES = ['Qualifier 1', 'Eliminator', 'Knockout', 'Qualifier 2
 
 const Matches = () => {
     const { teams } = useAuction();
+    const navigate = useNavigate();
 
     // --- CRITERIA NAVIGATION ---
     const [currentCriteria, setCurrentCriteria] = useState(0);
@@ -95,19 +97,135 @@ const Matches = () => {
         }
     };
 
+    // --- PARSE PLAYER STATS STRING ---
+    const parsePlayerStats = (statsStr) => {
+        if (!statsStr || typeof statsStr !== 'string') return {};
+        const stats = {};
+        statsStr.split(',').forEach(part => {
+            const [key, value] = part.split(':').map(s => s.trim());
+            if (key && value) stats[key.toUpperCase()] = parseFloat(value) || 0;
+        });
+        return stats;
+    };
+
+    // --- AGGREGATE TEAM STATS ---
+    const getTeamStats = (teamName) => {
+        const team = teams.find(t => t.name === teamName);
+        if (!team || !team.players || team.players.length === 0) {
+            return { totalRuns: 0, batAvg: 0, batSR: 0, totalWickets: 0, bowlAvg: 0, bowlSR: 0, economy: 0, totalOvers: 0 };
+        }
+
+        let totalRuns = 0, batAvgSum = 0, batSRSum = 0, batCount = 0;
+        let totalWickets = 0, bowlAvgSum = 0, bowlSRSum = 0, ecoSum = 0, totalOvers = 0, bowlCount = 0;
+
+        team.players.forEach(p => {
+            const s = parsePlayerStats(p.stats);
+            const role = (p.role || '').toLowerCase();
+
+            // Batting stats: Batsmen, WK-Batters, All-Rounders
+            if (role.includes('batsman') || role.includes('wk-batter') || role.includes('all-rounder')) {
+                totalRuns += s['RUNS'] || 0;
+                batAvgSum += s['AVG'] || 0;
+                batSRSum += s['SR'] || 0;
+                batCount++;
+            }
+
+            // Bowling stats: Bowlers, All-Rounders
+            if (role.includes('bowler') || role.includes('all-rounder')) {
+                totalWickets += s['WKTS'] || 0;
+                bowlAvgSum += s['AVG'] || 0;
+                bowlSRSum += s['SR'] || 0;
+                ecoSum += s['ECO'] || 0;
+                totalOvers += s['OVERS'] || 0;
+                bowlCount++;
+            }
+        });
+
+        return {
+            totalRuns,
+            batAvg: batCount > 0 ? batAvgSum / batCount : 0,
+            batSR: batCount > 0 ? batSRSum / batCount : 0,
+            totalWickets,
+            bowlAvg: bowlCount > 0 ? bowlAvgSum / bowlCount : 0,
+            bowlSR: bowlCount > 0 ? bowlSRSum / bowlCount : 0,
+            economy: bowlCount > 0 ? ecoSum / bowlCount : 0,
+            totalOvers,
+        };
+    };
+
+    // --- SCORING FORMULAS ---
+    // Score₁ (Criteria 1): (TotalRunsA/200) × (1 + TotalWicketsB/120) / (1 + TotalOversB/160)
+    const calcScore1 = (statsA, statsB) => {
+        const numerator = (statsA.totalRuns / 200) * (1 + statsB.totalWickets / 120);
+        const denominator = 1 + statsB.totalOvers / 160;
+        return denominator !== 0 ? numerator / denominator : 0;
+    };
+
+    // Score₂ (Criteria 2): (TotalRunsA/200) × (BatAvgA/150 + BatSRA/600 + TotalWicketsB/120) / (BowlAvgB/100 + EconomyB/32 + BowlSRB/80 + TotalOversB/160)
+    const calcScore2 = (statsA, statsB) => {
+        const numerator = (statsA.totalRuns / 200) * (statsA.batAvg / 150 + statsA.batSR / 600 + statsB.totalWickets / 120);
+        const denominator = statsB.bowlAvg / 100 + statsB.economy / 32 + statsB.bowlSR / 80 + statsB.totalOvers / 160;
+        return denominator !== 0 ? numerator / denominator : 0;
+    };
+
+    // RunsA (Grand Final): 2 × [(BatAvgA/150 + BatSRA/600 + TotalRunsA/240) / (BowlAvgB/100 + BowlSRB/80 + EconomyB/32 + BowlOversB/160)] × 180
+    const calcGrandFinal = (statsA, statsB) => {
+        const numerator = statsA.batAvg / 150 + statsA.batSR / 600 + statsA.totalRuns / 240;
+        const denominator = statsB.bowlAvg / 100 + statsB.bowlSR / 80 + statsB.economy / 32 + statsB.totalOvers / 160;
+        return denominator !== 0 ? 2 * (numerator / denominator) * 180 : 0;
+    };
+
+    // --- COMPUTE SCORES FOR SELECTED TEAMS ---
+    const computeScores = () => {
+        if (!teamA || !teamB || teamA === teamB) return null;
+        const statsA = getTeamStats(teamA);
+        const statsB = getTeamStats(teamB);
+
+        let scoreA, scoreB, label;
+        if (currentCriteria === 0) {
+            scoreA = calcScore1(statsA, statsB);
+            scoreB = calcScore1(statsB, statsA);
+            label = 'Score';
+        } else if (currentCriteria === 1) {
+            scoreA = calcScore2(statsA, statsB);
+            scoreB = calcScore2(statsB, statsA);
+            label = 'Score';
+        } else {
+            scoreA = calcGrandFinal(statsA, statsB);
+            scoreB = calcGrandFinal(statsB, statsA);
+            label = 'Runs';
+        }
+
+        const calculatedWinner = scoreA > scoreB ? teamA : scoreB > scoreA ? teamB : teamA; // tiebreaker: Team A
+        return { scoreA: scoreA.toFixed(2), scoreB: scoreB.toFixed(2), winner: calculatedWinner, label };
+    };
+
+    const scores = computeScores();
+
+    // Auto-set winner when scores change
+    useEffect(() => {
+        if (scores) {
+            setWinner(scores.winner);
+        }
+    }, [teamA, teamB, currentCriteria]);
+
     // --- SAVE MATCH ---
     const handleSaveMatch = () => {
-        if (!selectedMatch || !teamA || !teamB || !winner) {
-            alert('Please select a match, both teams, and the winner before saving.');
+        if (!selectedMatch || !teamA || !teamB) {
+            alert('Please select a match and both teams before saving.');
             return;
         }
         if (teamA === teamB) {
             alert('Team A and Team B cannot be the same!');
             return;
         }
+        if (!scores) {
+            alert('Could not calculate scores. Make sure both teams have players.');
+            return;
+        }
 
         // Store result
-        const result = { match: selectedMatch, teamA, teamB, winner };
+        const result = { match: selectedMatch, teamA, teamB, winner: scores.winner, scoreA: scores.scoreA, scoreB: scores.scoreB };
         setMatchResults(prev => ({ ...prev, [selectedMatch]: result }));
 
         // Mark as saved
@@ -258,9 +376,69 @@ const Matches = () => {
                         </div>
                     </div>
 
-                    {/* Right column — Image placeholder */}
+                    {/* Right column — Formula display */}
                     <div style={imagePlaceholder}>
-                        {/* User will add an image here later */}
+                        <div style={formulaContainer}>
+                            <div style={formulaTitle}>
+                                {currentCriteria === 0 ? 'CRITERIA 1 FORMULA' : currentCriteria === 1 ? 'CRITERIA 2 FORMULA' : 'GRAND FINAL FORMULA'}
+                            </div>
+                            {currentCriteria === 0 && (
+                                <div style={formulaContent}>
+                                    <div style={formulaLine}>
+                                        <span style={formulaVar}>Score₁</span> <span style={formulaOp}>=</span>
+                                    </div>
+                                    <div style={fractionBlock}>
+                                        <div style={numerator}>
+                                            <span style={formulaFrac}>(TotalRuns<sub>A</sub> / 200)</span>
+                                            <span style={formulaOp}> × </span>
+                                            <span style={formulaFrac}>(1 + TotalWickets<sub>B</sub> / 120)</span>
+                                        </div>
+                                        <div style={fractionBar}></div>
+                                        <div style={denominator}>
+                                            <span style={formulaFrac}>1 + TotalOvers<sub>B</sub> / 160</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            {currentCriteria === 1 && (
+                                <div style={formulaContent}>
+                                    <div style={formulaLine}>
+                                        <span style={formulaVar}>Score₂</span> <span style={formulaOp}>=</span>
+                                    </div>
+                                    <div style={fractionBlock}>
+                                        <div style={numerator}>
+                                            <span style={formulaFrac}>(TotalRuns<sub>A</sub>/200)</span>
+                                            <span style={formulaOp}> × </span>
+                                            <span style={formulaFrac}>(BatAvg<sub>A</sub>/150 + BatSR<sub>A</sub>/600 + TotalWkts<sub>B</sub>/120)</span>
+                                        </div>
+                                        <div style={fractionBar}></div>
+                                        <div style={denominator}>
+                                            <span style={formulaFrac}>BowlAvg<sub>B</sub>/100 + Eco<sub>B</sub>/32 + BowlSR<sub>B</sub>/80 + TotalOvers<sub>B</sub>/160</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            {currentCriteria === 2 && (
+                                <div style={formulaContent}>
+                                    <div style={formulaLine}>
+                                        <span style={formulaVar}>Runs<sub>A</sub></span>
+                                        <span style={formulaOp}> = 2 × </span>
+                                    </div>
+                                    <div style={fractionBlock}>
+                                        <div style={numerator}>
+                                            <span style={formulaFrac}>BatAvg<sub>A</sub>/150 + BatSR<sub>A</sub>/600 + TotalRuns<sub>A</sub>/240</span>
+                                        </div>
+                                        <div style={fractionBar}></div>
+                                        <div style={denominator}>
+                                            <span style={formulaFrac}>BowlAvg<sub>B</sub>/100 + BowlSR<sub>B</sub>/80 + Eco<sub>B</sub>/32 + BowlOvers<sub>B</sub>/160</span>
+                                        </div>
+                                    </div>
+                                    <div style={formulaLine}>
+                                        <span style={formulaOp}> × 180</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -274,6 +452,7 @@ const Matches = () => {
                             </div>
                             <div style={teamCardBody}>
                                 {teamA || '—'}
+                                {scores && <div style={scoreDisplay}>{scores.label}: {scores.scoreA}</div>}
                             </div>
                         </div>
 
@@ -283,16 +462,10 @@ const Matches = () => {
                                 WINNER
                             </div>
                             <div style={teamCardBody}>
-                                {teamA && teamB ? (
-                                    <select
-                                        value={winner}
-                                        onChange={e => setWinner(e.target.value)}
-                                        style={winnerSelectStyle}
-                                    >
-                                        <option value="" disabled>Select Winner</option>
-                                        <option value={teamA}>{teamA}</option>
-                                        <option value={teamB}>{teamB}</option>
-                                    </select>
+                                {scores ? (
+                                    <span style={{ color: '#ffd700', fontWeight: '900', fontSize: '1.1rem', textShadow: '0 0 10px rgba(255,215,0,0.5)' }}>
+                                        🏆 {scores.winner}
+                                    </span>
                                 ) : (
                                     '—'
                                 )}
@@ -306,6 +479,7 @@ const Matches = () => {
                             </div>
                             <div style={teamCardBody}>
                                 {teamB || '—'}
+                                {scores && <div style={scoreDisplay}>{scores.label}: {scores.scoreB}</div>}
                             </div>
                         </div>
                     </div>
@@ -319,7 +493,7 @@ const Matches = () => {
                         </button>
                     </div>
                     <div>
-                        <button onClick={handleNextCriteria} style={nextBtnStyle}>
+                        <button onClick={() => navigate('/points-table')} style={nextBtnStyle}>
                             POINTS TABLE
                         </button>
                     </div>
@@ -457,10 +631,87 @@ const imagePlaceholder = {
     flex: 1,
     minHeight: '200px',
     maxWidth: '450px',
-    background: 'linear-gradient(135deg, rgba(200, 215, 240, 0.9), rgba(220, 230, 250, 0.7))',
+    background: 'linear-gradient(135deg, rgba(20, 30, 60, 0.95), rgba(15, 25, 50, 0.9))',
     borderRadius: '16px',
     marginLeft: 'auto',
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '20px',
+};
+
+const formulaContainer = {
+    textAlign: 'center',
+    color: 'white',
+    width: '100%',
+};
+
+const formulaTitle = {
+    fontSize: '0.75rem',
+    fontWeight: '800',
+    letterSpacing: '2px',
+    color: '#ffd700',
+    marginBottom: '15px',
+    textTransform: 'uppercase',
+};
+
+const formulaContent = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    flexWrap: 'wrap',
+};
+
+const formulaLine = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+};
+
+const formulaVar = {
+    fontStyle: 'italic',
+    fontSize: '1.2rem',
+    fontWeight: '700',
+    color: '#e0e0e0',
+    fontFamily: "'Georgia', 'Times New Roman', serif",
+};
+
+const formulaOp = {
+    fontSize: '1rem',
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontFamily: "'Georgia', 'Times New Roman', serif",
+};
+
+const formulaFrac = {
+    fontSize: '0.8rem',
+    color: 'rgba(255, 255, 255, 0.85)',
+    fontFamily: "'Georgia', 'Times New Roman', serif",
+    fontStyle: 'italic',
+};
+
+const fractionBlock = {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '2px',
+};
+
+const numerator = {
+    padding: '0 8px 4px 8px',
+};
+
+const denominator = {
+    padding: '4px 8px 0 8px',
+};
+
+const fractionBar = {
+    width: '100%',
+    height: '2px',
+    background: 'rgba(255, 255, 255, 0.6)',
+    borderRadius: '1px',
 };
 
 const bottomSection = {
@@ -501,21 +752,21 @@ const teamCardBody = {
     fontWeight: '600',
     minHeight: '35px',
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: '4px',
 };
 
-const winnerSelectStyle = {
-    width: '100%',
-    padding: '4px',
-    fontSize: '0.8rem',
-    background: 'transparent',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    outline: 'none',
-    color: '#333',
-    fontWeight: '600',
+const scoreDisplay = {
+    marginTop: '4px',
+    fontSize: '0.75rem',
+    fontWeight: '800',
+    color: '#1565c0',
+    background: 'rgba(21, 101, 192, 0.1)',
+    padding: '3px 10px',
+    borderRadius: '12px',
+    letterSpacing: '0.5px',
 };
 
 const actionBar = {

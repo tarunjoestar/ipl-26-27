@@ -33,7 +33,7 @@ const Auction = () => {
         return (
             <div style={loadingStyle}>
                 <div style={loginBoxStyle}>
-                    <h2 style={{color: '#333', margin: '0 0 20px 0'}}>Admin Access</h2>
+                    <h2 style={{ color: '#333', margin: '0 0 20px 0' }}>Admin Access</h2>
                     <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} style={loginInputStyle} />
                     <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} style={loginInputStyle} />
                     <button onClick={handleLogin} style={loginBtnStyle}>LOGIN</button>
@@ -45,7 +45,7 @@ const Auction = () => {
     if (!unsoldPlayers || unsoldPlayers.length === 0) {
         return (
             <div style={loadingStyle}>
-                <h1 style={{fontSize:'3rem', color:'#ffd700'}}>AUCTION COMPLETED</h1>
+                <h1 style={{ fontSize: '3rem', color: '#ffd700' }}>AUCTION COMPLETED</h1>
             </div>
         );
     }
@@ -75,33 +75,33 @@ const Auction = () => {
     return (
         <div style={pageContainer}>
             <div style={contentWrapper}>
-                
+
                 {/* --- 1. PLAYER CARD (Scaled Down) --- */}
                 <div style={playerCardStyle}>
-                    
+
                     {/* LEFT SIDE (Gold Area) */}
                     <div style={leftSection}>
-                        
+
                         <div style={{ display: 'flex', gap: '15px', alignItems: 'flex-start' }}>
                             {/* Photo (Reduced) */}
-                            <img 
-                                src={`/players/${player.id}.png`} 
+                            <img
+                                src={`/players/${player.id}.png`}
                                 onError={(e) => e.target.src = 'https://via.placeholder.com/150?text=No+Img'}
-                                alt={player.name} 
-                                style={photoStyle} 
+                                alt={player.name}
+                                style={photoStyle}
                             />
-                            
+
                             {/* Flag (Reduced) */}
-                            <img 
-                                src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Afghanistan.svg" 
-                                alt="Flag" 
-                                style={{ 
-                                    width: '45px', 
-                                    marginTop: '10px', 
-                                    borderRadius: '4px', 
+                            <img
+                                src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Flag_of_Afghanistan.svg"
+                                alt="Flag"
+                                style={{
+                                    width: '45px',
+                                    marginTop: '10px',
+                                    borderRadius: '4px',
                                     boxShadow: '0 2px 5px rgba(0,0,0,0.3)',
                                     border: '1px solid rgba(255,255,255,0.5)'
-                                }} 
+                                }}
                             />
                         </div>
 
@@ -119,28 +119,61 @@ const Auction = () => {
 
                     {/* RIGHT SIDE (Stats Overlay) */}
                     <div style={rightSection}>
-                        
+
                         <div style={statsContainer}>
                             <h3 style={{ color: '#ffd700', borderBottom: '2px solid #ffd700', paddingBottom: '6px', margin: '0 0 12px 0', fontSize: '1.1rem', textTransform: 'uppercase' }}>
                                 Player Statistics
                             </h3>
-                            
-                            <div style={statRow}>
-                                <span style={{opacity:0.8}}>Matches</span>
-                                <b>{player.stats.matches || 45}</b>
-                            </div>
-                            <div style={statRow}>
-                                <span style={{opacity:0.8}}>Runs/Wkts</span>
-                                <b>{player.stats}</b>
-                            </div>
-                            <div style={statRow}>
-                                <span style={{opacity:0.8}}>Strike Rate</span>
-                                <b>142.5</b>
-                            </div>
-                            <div style={statRow}>
-                                <span style={{opacity:0.8}}>Average</span>
-                                <b>32.4</b>
-                            </div>
+
+                            {(() => {
+                                // Parse stats string into key-value pairs
+                                const parsedStats = {};
+                                if (player.stats && typeof player.stats === 'string') {
+                                    player.stats.split(',').forEach(part => {
+                                        const [key, value] = part.split(':').map(s => s.trim());
+                                        if (key && value) parsedStats[key.toUpperCase()] = value;
+                                    });
+                                }
+
+                                const role = (player.role || '').toLowerCase();
+                                const isBatter = role.includes('batsman') || role.includes('wk-batter');
+                                const isBowler = role.includes('bowler');
+                                const isAllRounder = role.includes('all-rounder');
+
+                                if (isAllRounder) {
+                                    return (
+                                        <>
+                                            <div style={{ ...statRow, opacity: 0.6, fontSize: '0.75rem', borderBottom: 'none', paddingBottom: 0 }}><span>— BATTING —</span></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Runs</span><b>{parsedStats['RUNS'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Average</span><b>{parsedStats['AVG'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Strike Rate</span><b>{parsedStats['SR'] || '-'}</b></div>
+                                            <div style={{ ...statRow, opacity: 0.6, fontSize: '0.75rem', borderBottom: 'none', paddingBottom: 0 }}><span>— BOWLING —</span></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Wickets</span><b>{parsedStats['WKTS'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Economy</span><b>{parsedStats['ECO'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Strike Rate</span><b>{parsedStats['SR'] || '-'}</b></div>
+                                        </>
+                                    );
+                                } else if (isBowler) {
+                                    return (
+                                        <>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Wickets</span><b>{parsedStats['WKTS'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Average</span><b>{parsedStats['AVG'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Strike Rate</span><b>{parsedStats['SR'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Economy</span><b>{parsedStats['ECO'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Overs</span><b>{parsedStats['OVERS'] || '-'}</b></div>
+                                        </>
+                                    );
+                                } else {
+                                    // Batsman or WK-Batter
+                                    return (
+                                        <>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Runs</span><b>{parsedStats['RUNS'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Average</span><b>{parsedStats['AVG'] || '-'}</b></div>
+                                            <div style={statRow}><span style={{ opacity: 0.8 }}>Strike Rate</span><b>{parsedStats['SR'] || '-'}</b></div>
+                                        </>
+                                    );
+                                }
+                            })()}
                         </div>
 
                     </div>
@@ -149,12 +182,12 @@ const Auction = () => {
 
                 {/* --- 2. CONTROLS (Right Panel - Scaled Down) --- */}
                 <div style={controlsPanel}>
-                    
+
                     {/* Buying Team */}
                     <div style={{ marginBottom: 'auto' }}>
-                        <label style={{ display:'block', color:'#ccc', fontSize:'0.7rem', marginBottom:'4px', fontWeight:'bold', textTransform:'uppercase' }}>Select Buyer</label>
-                        <select 
-                            onChange={(e) => setSelectedTeam(e.target.value)} 
+                        <label style={{ display: 'block', color: '#ccc', fontSize: '0.7rem', marginBottom: '4px', fontWeight: 'bold', textTransform: 'uppercase' }}>Select Buyer</label>
+                        <select
+                            onChange={(e) => setSelectedTeam(e.target.value)}
                             value={selectedTeam}
                             style={teamSelectStyle}
                         >
@@ -167,11 +200,11 @@ const Auction = () => {
 
                     {/* Bid Input */}
                     <div>
-                        <label style={{ display:'block', color:'#ccc', fontSize:'0.7rem', marginBottom:'4px', fontWeight:'bold', textTransform:'uppercase' }}>Final Bid (Lakhs)</label>
-                        <input 
-                            type="number" 
-                            placeholder="0" 
-                            value={currentBid} 
+                        <label style={{ display: 'block', color: '#ccc', fontSize: '0.7rem', marginBottom: '4px', fontWeight: 'bold', textTransform: 'uppercase' }}>Final Bid (Lakhs)</label>
+                        <input
+                            type="number"
+                            placeholder="0"
+                            value={currentBid}
                             onChange={(e) => setCurrentBid(e.target.value)}
                             style={bidInputStyle}
                         />
@@ -199,24 +232,24 @@ const pageContainer = {
 };
 
 const contentWrapper = {
-    display: 'flex', 
-    width: '100%', 
-    maxWidth: '1100px', 
-    height: '450px', 
-    justifyContent: 'space-between', 
+    display: 'flex',
+    width: '100%',
+    maxWidth: '1100px',
+    height: '450px',
+    justifyContent: 'space-between',
     alignItems: 'stretch'
 };
 
 // --- PLAYER CARD ---
 const playerCardStyle = {
-    flex: '1', 
+    flex: '1',
     marginRight: '25px',
     borderRadius: '12px',
     boxShadow: '0 15px 40px rgba(0,0,0,0.6)',
     border: '3px solid #fff',
     overflow: 'hidden',
     position: 'relative',
-    
+
     // Gradient
     background: `
         linear-gradient(90deg, 
@@ -264,7 +297,7 @@ const priceBox = {
 
 const statsContainer = {
     width: '250px',
-    background: 'rgba(0, 0, 0, 0.7)', 
+    background: 'rgba(0, 0, 0, 0.7)',
     padding: '20px', borderRadius: '10px',
     backdropFilter: 'blur(5px)', border: '1px solid rgba(255,255,255,0.3)',
     color: 'white',
@@ -280,10 +313,10 @@ const statRow = {
 // --- CONTROLS ---
 const controlsPanel = {
     width: '220px',
-    display: 'flex', flexDirection: 'column', 
+    display: 'flex', flexDirection: 'column',
     justifyContent: 'flex-start',
     gap: '15px',
-    background: 'rgba(0, 0, 0, 0.7)', 
+    background: 'rgba(0, 0, 0, 0.7)',
     padding: '20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
     boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
 };

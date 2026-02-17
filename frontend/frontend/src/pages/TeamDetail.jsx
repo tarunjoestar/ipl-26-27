@@ -29,10 +29,34 @@ const TeamDetail = () => {
     const batsmen = getPlayersByRole('Batsman');
     const bowlers = getPlayersByRole('Bowler');
     const allRounders = getPlayersByRole('All-Rounder');
-    const wks = getPlayersByRole('Wicketkeeper');
+    const wks = getPlayersByRole('WK-Batter');
+
+    // --- STAT COLUMN DEFINITIONS PER ROLE ---
+    const batStatCols = [
+        { key: 'RUNS', label: 'RUNS' },
+        { key: 'AVG', label: 'AVG' },
+        { key: 'SR', label: 'SR' },
+    ];
+    const bowlStatCols = [
+        { key: 'WKTS', label: 'WKTS' },
+        { key: 'AVG', label: 'AVG' },
+        { key: 'SR', label: 'SR' },
+        { key: 'ECO', label: 'ECO' },
+        { key: 'OVERS', label: 'OVERS' },
+    ];
+    const arBatCols = [
+        { key: 'RUNS', label: 'BAT RUNS' },
+        { key: 'AVG', label: 'BAT AVG' },
+        { key: 'SR', label: 'BAT SR' },
+    ];
+    const arBowlCols = [
+        { key: 'WKTS', label: 'BOWL WKTS' },
+        { key: 'ECO', label: 'BOWL ECO' },
+        { key: 'SR', label: 'BOWL SR' },
+    ];
 
     // --- COMPONENT: ROLE TABLE ---
-    const RoleTable = ({ title, players }) => {
+    const RoleTable = ({ title, players, statColumns }) => {
         if (players.length === 0) return null;
         return (
             <div style={{ marginBottom: '30px' }}>
@@ -41,12 +65,11 @@ const TeamDetail = () => {
                     <table style={tableStyle}>
                         <thead>
                             <tr>
-                                <th style={{...thStyle, width: '40%'}}>Player</th>
+                                <th style={{ ...thStyle, width: '40%' }}>Player</th>
                                 <th style={thStyle}>Price</th>
-                                <th style={thStyle}>AVG</th>
-                                <th style={thStyle}>SR</th>
-                                <th style={thStyle}>ECON</th>
-                                <th style={thStyle}>WKTS</th>
+                                {statColumns.map(col => (
+                                    <th key={col.label} style={thStyle}>{col.label}</th>
+                                ))}
                             </tr>
                         </thead>
                         <tbody>
@@ -55,25 +78,24 @@ const TeamDetail = () => {
                                 return (
                                     <tr key={index} style={index % 2 === 0 ? trEven : trOdd}>
                                         <td style={tdStyle}>
-                                            <div style={{display:'flex', alignItems:'center', gap:'12px'}}>
-                                                <img 
-                                                    src={`/players/${player.id}.png`} 
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <img
+                                                    src={`/players/${player.id}.png`}
                                                     onError={(e) => e.target.src = 'https://via.placeholder.com/40?text=P'}
                                                     alt={player.name}
-                                                    style={{width:'40px', height:'40px', borderRadius:'50%', objectFit:'cover', border:'1px solid #555'}}
+                                                    style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #555' }}
                                                 />
-                                                <span style={{fontWeight:'bold', fontSize:'0.95rem'}}>{player.name}</span>
+                                                <span style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>{player.name}</span>
                                             </div>
                                         </td>
-                                        <td style={{...tdStyle, color:'#4ade80', fontWeight:'bold'}}>
+                                        <td style={{ ...tdStyle, color: '#4ade80', fontWeight: 'bold' }}>
                                             ₹{player.soldPrice} L
                                         </td>
-                                        
-                                        {/* STATS COLUMNS */}
-                                        <td style={tdStat}>{stats['AVG'] || '-'}</td>
-                                        <td style={tdStat}>{stats['SR'] || '-'}</td>
-                                        <td style={tdStat}>{stats['ECO'] || '-'}</td>
-                                        <td style={tdStat}>{stats['WKTS'] || '-'}</td>
+
+                                        {/* ROLE-SPECIFIC STATS COLUMNS */}
+                                        {statColumns.map(col => (
+                                            <td key={col.label} style={tdStat}>{stats[col.key] || '-'}</td>
+                                        ))}
                                     </tr>
                                 );
                             })}
@@ -86,9 +108,9 @@ const TeamDetail = () => {
 
     return (
         <div style={pageContainer}>
-            
+
             {/* --- HEADER --- */}
-            <div style={{...headerStyle, background: team.color || '#333'}}>
+            <div style={{ ...headerStyle, background: team.color || '#333' }}>
                 <div style={overlay}></div>
                 <div style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
                     <img src={team.logo} alt={team.name} style={logoStyle} onError={(e) => e.target.style.display = 'none'} />
@@ -101,14 +123,14 @@ const TeamDetail = () => {
             <div style={squadContainer}>
                 {!team.players || team.players.length === 0 ? (
                     <div style={emptyState}>
-                        No players bought yet. Go to <Link to="/auction" style={{color:'#ffd700'}}>Auction</Link>.
+                        No players bought yet. Go to <Link to="/auction" style={{ color: '#ffd700' }}>Auction</Link>.
                     </div>
                 ) : (
                     <>
-                        <RoleTable title="🏏 BATTERS" players={batsmen} />
-                        <RoleTable title="🧤 WICKETKEEPERS" players={wks} />
-                        <RoleTable title="⚔️ ALL-ROUNDERS" players={allRounders} />
-                        <RoleTable title="⚾ BOWLERS" players={bowlers} />
+                        <RoleTable title="🏏 BATTERS" players={batsmen} statColumns={batStatCols} />
+                        <RoleTable title="🧤 WK-BATTERS" players={wks} statColumns={batStatCols} />
+                        <RoleTable title="⚔️ ALL-ROUNDERS" players={allRounders} statColumns={[...arBatCols, ...arBowlCols]} />
+                        <RoleTable title="⚾ BOWLERS" players={bowlers} statColumns={bowlStatCols} />
                     </>
                 )}
             </div>

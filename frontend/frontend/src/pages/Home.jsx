@@ -63,6 +63,10 @@ const Home = () => {
         if (resetPass === 'admin123') {
             if (confirm("Are you sure? This will delete all auction progress.")) {
                 await resetAuctionData();
+                // Clear match data so Matches page starts fresh from Criteria 1
+                localStorage.removeItem('ipl_saved_matches');
+                localStorage.removeItem('ipl_match_results');
+                localStorage.removeItem('ipl_fixture_matches');
                 setShowResetModal(false);
             }
         } else {
