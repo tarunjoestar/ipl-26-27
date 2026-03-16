@@ -1,198 +1,490 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuction } from '../context/AuctionContext';
 
 const Fixtures = () => {
-    const { teams, tournament } = useAuction();
-    const { winners } = tournament;
+    const { teams } = useAuction();
+    const navigate = useNavigate();
 
     // --- LEAGUE MATCHES ---
-    const [leagueMatches, setLeagueMatches] = useState([
-        { id: 'M1', home: '', away: '' },
-        { id: 'M2', home: '', away: '' },
-        { id: 'M3', home: '', away: '' },
-        { id: 'M4', home: '', away: '' },
-        { id: 'M5', home: '', away: '' }
-    ]);
+    const [leagueMatches, setLeagueMatches] = useState(() => {
+        try {
+            const stored = localStorage.getItem('ipl_fixture_matches');
+            return stored ? JSON.parse(stored) : [
+                { id: 'M1', home: '', away: '', winner: '', margin: '' },
+                { id: 'M2', home: '', away: '', winner: '', margin: '' },
+                { id: 'M3', home: '', away: '', winner: '', margin: '' },
+                { id: 'M4', home: '', away: '', winner: '', margin: '' },
+                { id: 'M5', home: '', away: '', winner: '', margin: '' }
+            ];
+        } catch {
+            return [
+                { id: 'M1', home: '', away: '', winner: '', margin: '' },
+                { id: 'M2', home: '', away: '', winner: '', margin: '' },
+                { id: 'M3', home: '', away: '', winner: '', margin: '' },
+                { id: 'M4', home: '', away: '', winner: '', margin: '' },
+                { id: 'M5', home: '', away: '', winner: '', margin: '' }
+            ];
+        }
+    });
 
-    const handleLeagueChange = (index, field, value) => {
-        const newMatches = [...leagueMatches];
-        newMatches[index][field] = value;
-        setLeagueMatches(newMatches);
-    };
+    // --- LOCK STATE ---
+    const [isLocked, setIsLocked] = useState(() => {
+        try {
+            return localStorage.getItem('ipl_fixtures_locked') === 'true';
+        } catch { return false; }
+    });
 
-    // Persist fixture data to localStorage for Matches page
+    // --- TOP TEAMS (sorted by margin after all matches) ---
+    const [topTeams, setTopTeams] = useState(() => {
+        try {
+            const stored = localStorage.getItem('ipl_top_teams');
+            return stored ? JSON.parse(stored) : ['', '', '', '', ''];
+        } catch { return ['', '', '', '', '']; }
+    });
+
+    // --- MATCH RESULTS (from Matches page) ---
+    const [matchResults, setMatchResults] = useState(() => {
+        try {
+            const stored = localStorage.getItem('ipl_match_results');
+            return stored ? JSON.parse(stored) : {};
+        } catch { return {}; }
+    });
+
+    // --- PERSIST ---
     useEffect(() => {
         localStorage.setItem('ipl_fixture_matches', JSON.stringify(leagueMatches));
     }, [leagueMatches]);
 
-    // --- FILTER LOGIC ---
-    const getUsedTeams = () => {
+    useEffect(() => {
+        localStorage.setItem('ipl_fixtures_locked', isLocked.toString());
+    }, [isLocked]);
+
+    useEffect(() => {
+        localStorage.setItem('ipl_top_teams', JSON.stringify(topTeams));
+    }, [topTeams]);
+
+    // --- POLL MATCH RESULTS from localStorage ---
+    useEffect(() => {
+        const interval = setInterval(() => {
+            try {
+                const stored = localStorage.getItem('ipl_match_results');
+                if (stored) {
+                    const results = JSON.parse(stored);
+                    setMatchResults(results);
+
+                    // Update league matches with results
+                    setLeagueMatches(prev => {
+                        const updated = prev.map(m => {
+                            const result = results[m.id];
+                            if (result) {
+                                return {
+                                    ...m,
+                                    winner: result.winner || '',
+                                    margin: result.margin || ''
+                                };
+                            }
+                            return m;
+                        });
+                        return JSON.stringify(updated) !== JSON.stringify(prev) ? updated : prev;
+                    });
+                }
+            } catch { /* ignore */ }
+        }, 1000);
+        return () => clearInterval(interval);
+    }, []);
+
+    // --- COMPUTE TOP TEAMS when all 5 matches finished ---
+    useEffect(() => {
+        const allDone = leagueMatches.every(m => m.winner);
+        if (allDone && leagueMatches.some(m => m.winner)) {
+            const sorted = [...leagueMatches]
+                .sort((a, b) => {
+                    const diff = parseFloat(b.margin || 0) - parseFloat(a.margin || 0);
+                    if (diff !== 0) return diff;
+                    // Lower match number (M1, M2...) wins tie
+                    const idA = parseInt(a.id.replace('M', '')) || 0;
+                    const idB = parseInt(b.id.replace('M', '')) || 0;
+                    return idA - idB;
+                })
+                .map(m => m.winner);
+            setTopTeams(sorted);
+        }
+    }, [leagueMatches]);
+
+    const handleLeagueChange = (index, field, value) => {
+        if (isLocked) return;
+        const newMatches = [...leagueMatches];
+        newMatches[index] = { ...newMatches[index], [field]: value };
+        setLeagueMatches(newMatches);
+    };
+
+    // --- GET AVAILABLE TEAMS for a specific slot ---
+    const getAvailableTeams = (matchIndex, field) => {
         const used = [];
-        leagueMatches.forEach(m => {
-            if (m.home) used.push(m.home);
-            if (m.away) used.push(m.away);
+        leagueMatches.forEach((m, i) => {
+            // Skip the current slot being edited
+            if (i === matchIndex && field === 'home') {
+                // Only count the away value of this match
+                if (m.away) used.push(m.away);
+            } else if (i === matchIndex && field === 'away') {
+                // Only count the home value of this match
+                if (m.home) used.push(m.home);
+            } else {
+                // Count both values of other matches
+                if (m.home) used.push(m.home);
+                if (m.away) used.push(m.away);
+            }
         });
-        return used;
+        const currentValue = leagueMatches[matchIndex][field];
+        return teams.filter(t => t.name === currentValue || !used.includes(t.name));
     };
 
-    const TeamSelect = ({ value, onChange, placeholder }) => {
-        const usedTeams = getUsedTeams();
-        const availableTeams = teams.filter(t => t.name === value || !usedTeams.includes(t.name));
+    // --- ALL TEAMS ASSIGNED? ---
+    const allTeamsAssigned = leagueMatches.every(m => m.home && m.away);
 
-        return (
-            <select
-                value={value || ''}
-                onChange={e => onChange(e.target.value)}
-                style={selectStyle}
-            >
-                <option value="" disabled>{placeholder}</option>
-                {availableTeams.map((t, i) => (
-                    <option key={i} value={t.name}>{t.name}</option>
-                ))}
-            </select>
-        );
+    // --- LOCK TOGGLE ---
+    const handleLock = () => {
+        if (!allTeamsAssigned && !isLocked) {
+            alert('Please assign Home and Away teams for all 5 matches before locking.');
+            return;
+        }
+
+        // Prevent unlocking if any match has been played
+        if (isLocked && Object.keys(matchResults).length > 0) {
+            alert('Matches have already started! Fixtures cannot be unlocked once match results are recorded.');
+            return;
+        }
+
+        setIsLocked(prev => !prev);
     };
 
-    // --- CARDS ---
-    const LeagueCard = ({ match, index, top, left }) => (
+
+
+    // --- TOP TEAM BOX (header + body, same size as M card) ---
+    const TopTeamBox = ({ label, teamName, top, left }) => (
         <div style={{ position: 'absolute', top, left, width: '210px', height: '60px', zIndex: 10 }}>
-            <div style={cardBodyLeague}>
-                <div style={matchNumberBox}>M{index + 1}</div>
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <TeamSelect value={match.home} onChange={v => handleLeagueChange(index, 'home', v)} placeholder="Home" />
-                    <TeamSelect value={match.away} onChange={v => handleLeagueChange(index, 'away', v)} placeholder="Away" />
-                </div>
+            {/* Golden header */}
+            <div style={{
+                background: 'linear-gradient(90deg, #ffd700, #ffaa00)',
+                color: '#1a1a2e',
+                padding: '3px 8px',
+                borderRadius: '4px 4px 0 0',
+                fontWeight: 'bold',
+                fontSize: '0.7rem',
+                textTransform: 'uppercase',
+                textAlign: 'center',
+                letterSpacing: '1px',
+            }}>
+                {label}
+            </div>
+            {/* Body */}
+            <div style={{
+                background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                borderTop: 'none',
+                borderRadius: '0 0 4px 4px',
+                padding: '6px 8px',
+                textAlign: 'center',
+                fontSize: '0.7rem',
+                fontWeight: '600',
+                color: teamName ? '#fff' : 'rgba(255,255,255,0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flex: 1,
+                height: 'calc(100% - 24px)',
+                boxSizing: 'border-box',
+            }}>
+                {teamName || '—'}
             </div>
         </div>
     );
 
-    // Updated BracketCard to accept 'hideSeparator' prop
-    const BracketCard = ({ title, subTitle, top, left, width = '200px', height = '80px', isFinal, t1, t2, hideSeparator }) => (
+    // --- BRACKET CARD ---
+    const BracketCard = ({ title, top, left, width = '187px', height = '102px', isFinal, t1, t2, winner }) => (
         <div style={{ position: 'absolute', top, left, width, height, zIndex: 10 }}>
             <div style={{
                 background: isFinal ? '#ffd700' : 'linear-gradient(90deg, #1e3c72, #2a5298)',
                 color: isFinal ? '#000' : '#fff',
-                padding: '4px 8px', borderRadius: '4px 4px 0 0',
-                fontWeight: 'bold', fontSize: '0.65rem', textTransform: 'uppercase',
-                display: 'flex', justifyContent: 'space-between'
+                padding: '3px 8px', borderRadius: '4px 4px 0 0',
+                fontWeight: 'bold', fontSize: '0.7rem', textTransform: 'uppercase',
+                textAlign: 'center', letterSpacing: '1px',
             }}>
-                <span>{title}</span>
-                <span style={{ fontSize: '0.55rem', opacity: 0.8, textTransform: 'none' }}>{subTitle}</span>
+                {title}
             </div>
             <div style={{
-                background: 'rgba(15, 23, 42, 0.95)', border: isFinal ? '1px solid #ffd700' : '1px solid rgba(255,255,255,0.15)',
-                borderRadius: '0 0 4px 4px', padding: '10px', height: '100%',
-                display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px',
-                boxShadow: '0 4px 10px rgba(0,0,0,0.3)', boxSizing: 'border-box'
+                background: 'rgba(15, 23, 42, 0.95)',
+                border: isFinal ? '1px solid #ffd700' : '1px solid rgba(255,255,255,0.15)',
+                borderRadius: '0 0 4px 4px', padding: '5px',
+                display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '5px',
+                boxShadow: '0 4px 10px rgba(0,0,0,0.3)', boxSizing: 'border-box',
+                height: `calc(${height} - 22px)`,
             }}>
-                <div style={readOnlyBox}>{t1}</div>
-
-                {/* Conditionally render separator line */}
-                {!isFinal && !hideSeparator && <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>}
-
-                <div style={readOnlyBox}>{t2}</div>
+                <div style={{
+                    ...readOnlyBox,
+                    ...(winner === t1 && t1 && !t1.includes('Winner') && !t1.includes('Loser') && !t1.includes('Top Team') ? {
+                        background: 'rgba(0, 200, 83, 0.3)',
+                        border: '1px solid #00c853',
+                        color: '#fff',
+                        fontWeight: 'bold'
+                    } : {})
+                }}>{t1}</div>
+                <div style={{
+                    ...readOnlyBox,
+                    ...(winner === t2 && t2 && !t2.includes('Winner') && !t2.includes('Loser') && !t2.includes('Top Team') ? {
+                        background: 'rgba(0, 200, 83, 0.3)',
+                        border: '1px solid #00c853',
+                        color: '#fff',
+                        fontWeight: 'bold'
+                    } : {})
+                }}>{t2}</div>
             </div>
         </div>
     );
 
-    // --- POSITIONS ---
-    const pos = {
-        m1: '20px', m2: '120px', m3: '220px', m4: '320px', m5: '420px',
-        q1: '20px',
-        ko: '190px',
-        elim: '380px',
-        q2: '105px',
-        final: '105px'
-    };
+    // --- Bracket fill logic ---
+    const q1T1 = topTeams[0] || 'Top Team 1';
+    const q1T2 = topTeams[1] || 'Top Team 2';
+    const elimT1 = topTeams[3] || 'Top Team 4';
+    const elimT2 = topTeams[4] || 'Top Team 5';
+    const koT1 = topTeams[2] || 'Top Team 3';
+
+    const q1Winner = matchResults['Qualifier 1']?.winner || '';
+    const q1Loser = matchResults['Qualifier 1'] ? (matchResults['Qualifier 1'].teamA === q1Winner ? matchResults['Qualifier 1'].teamB : matchResults['Qualifier 1'].teamA) : '';
+    const elimWinner = matchResults['Eliminator']?.winner || '';
+    const koWinner = matchResults['Knockout']?.winner || '';
+    const q2Winner = matchResults['Qualifier 2']?.winner || '';
 
     return (
         <div style={pageContainer}>
             <div style={contentArea}>
 
+                {/* SVG Connectors */}
                 <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
                     <defs>
-                        <marker id="arrowWhite" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#fff" /></marker>
+                        <marker id="arrowWhite" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="rgba(255,255,255,0.5)" /></marker>
                         <marker id="arrowGold" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#ffd700" /></marker>
+                        <marker id="arrowLeft" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="rgba(255,255,255,0.5)" /></marker>
                     </defs>
 
-                    {/* League -> Bracket Connectors */}
-                    <path d="M 250 50 L 300 50 L 300 60 L 350 60" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
-                    <path d="M 250 150 L 300 150 L 300 80 L 350 80" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
-                    <path d="M 250 250 L 300 250 L 300 230 L 350 230" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
-                    <path d="M 250 350 L 300 350 L 300 400 L 350 400" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
-                    <path d="M 250 450 L 300 450 L 300 420 L 350 420" stroke="rgba(255,255,255,0.2)" strokeWidth="1" fill="none" />
+                    {/* === SINGLE VERTICAL BAR connecting M1–M5 === */}
+                    <line x1="265" y1="50" x2="265" y2="370" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
 
-                    {/* --- BRACKET FLOW --- */}
+                    {/* M1 stub → vertical → Top Team 1 */}
+                    <line x1="250" y1="50" x2="265" y2="50" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="265" y1="50" x2="290" y2="50" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    {/* M2 stub → vertical → Top Team 2 */}
+                    <line x1="250" y1="130" x2="265" y2="130" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="265" y1="130" x2="290" y2="130" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    {/* M3 stub → vertical → Top Team 3 */}
+                    <line x1="250" y1="210" x2="265" y2="210" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="265" y1="210" x2="290" y2="210" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    {/* M4 stub → vertical → Top Team 4 */}
+                    <line x1="250" y1="290" x2="265" y2="290" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="265" y1="290" x2="290" y2="290" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    {/* M5 stub → vertical → Top Team 5 */}
+                    <line x1="250" y1="370" x2="265" y2="370" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="265" y1="370" x2="290" y2="370" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
 
-                    {/* Q1 Winner -> Final TOP HALF */}
-                    <path d="M 550 50 L 870 50 L 870 130 L 890 130" stroke="#ffd700" strokeWidth="1" fill="none" markerEnd="url(#arrowGold)" />
+                    {/* === Top Teams → Bracket Cards === */}
+                    {/* TT1 middle → Q1 top slot (Top Team 1 box) */}
+                    <path d="M 500 50 L 520 50 L 520 63 L 540 63" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* TT2 middle → Q1 bottom slot (Top Team 2 box) */}
+                    <path d="M 500 130 L 520 130 L 520 101 L 540 101" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
 
-                    {/* Q1 Loser -> Q2 Top Input */}
-                    <path d="M 550 70 L 580 70 L 580 130 L 610 130" stroke="#fff" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* TT3 middle → KO top slot (Top Team 3 box) */}
+                    <path d="M 500 210 L 520 210 L 520 202 L 540 202" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
 
-                    {/* Elim Winner -> KO Bottom Input */}
-                    <path d="M 550 420 L 580 420 L 580 270 L 550 270" stroke="#fff" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* TT4 middle → Elim top slot (Top Team 4 box) */}
+                    <path d="M 500 290 L 520 290 L 520 341 L 540 341" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* TT5 middle → Elim bottom slot (Top Team 5 box) */}
+                    <path d="M 500 370 L 520 370 L 520 379 L 540 379" stroke="rgba(255,255,255,0.3)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
 
-                    {/* KO Winner -> Q2 Bottom Input */}
-                    <path d="M 550 230 L 580 230 L 580 170 L 610 170" stroke="#fff" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* === Playoff Flow === */}
+                    {/* Elim center → KO Eliminator Winner slot (backward arrow, right-to-right) */}
+                    <path d="M 727 349 L 742 349 L 742 240 L 729 240" stroke="rgba(255,255,255,0.4)" strokeWidth="1" fill="none" markerEnd="url(#arrowLeft)" />
 
-                    {/* Q2 Winner -> Final BOTTOM HALF */}
-                    <path d="M 850 150 L 870 150 L 870 180 L 890 180" stroke="#fff" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+                    {/* Q1 Top Team 1 slot → Final Q1 Winner slot */}
+                    <path d="M 727 63 L 970 63 L 970 202 L 994 202" stroke="rgba(255,255,255,0.4)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
 
+                    {/* Q1 Top Team 2 slot → Q2 Q1 Loser slot */}
+                    <path d="M 727 101 L 745 101 L 745 202 L 767 202" stroke="rgba(255,255,255,0.4)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+
+                    {/* KO center → Q2 Knockout Winner slot */}
+                    <path d="M 727 210 L 750 210 L 750 240 L 767 240" stroke="rgba(255,255,255,0.4)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
+
+                    {/* Q2 center → Final Q2 Winner slot */}
+                    <path d="M 954 210 L 978 210 L 978 240 L 994 240" stroke="rgba(255,255,255,0.4)" strokeWidth="1" fill="none" markerEnd="url(#arrowWhite)" />
                 </svg>
 
+                {/* --- LEAGUE MATCHES (inline, not a component, to avoid remounting) --- */}
+                {leagueMatches.map((m, i) => {
+                    const homeTeams = getAvailableTeams(i, 'home');
+                    const awayTeams = getAvailableTeams(i, 'away');
+                    const isHomeWinner = m.winner && m.winner === m.home;
+                    const isAwayWinner = m.winner && m.winner === m.away;
+                    return (
+                        <div key={i} style={{ position: 'absolute', top: `${20 + i * 80}px`, left: '40px', width: '210px', height: '60px', zIndex: 10 }}>
+                            <div style={cardBodyLeague}>
+                                <div style={matchNumberBox}>M{i + 1}</div>
+                                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    <select
+                                        value={m.home || ''}
+                                        onChange={e => handleLeagueChange(i, 'home', e.target.value)}
+                                        style={{
+                                            ...selectStyle,
+                                            pointerEvents: isLocked ? 'none' : 'auto',
+                                            opacity: isLocked ? 0.8 : 1,
+                                            ...(isHomeWinner ? {
+                                                boxShadow: '0 0 10px rgba(0, 200, 83, 0.8)',
+                                                border: '2px solid #00c853',
+                                                background: 'rgba(0, 200, 83, 0.3)',
+                                                color: '#fff', fontWeight: 'bold'
+                                            } : {}),
+                                        }}
+                                        disabled={isLocked}
+                                    >
+                                        <option value="" disabled>Home</option>
+                                        {homeTeams.map((t, j) => (
+                                            <option key={j} value={t.name}>{t.name}</option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        value={m.away || ''}
+                                        onChange={e => handleLeagueChange(i, 'away', e.target.value)}
+                                        style={{
+                                            ...selectStyle,
+                                            pointerEvents: isLocked ? 'none' : 'auto',
+                                            opacity: isLocked ? 0.8 : 1,
+                                            ...(isAwayWinner ? {
+                                                boxShadow: '0 0 10px rgba(0, 200, 83, 0.8)',
+                                                border: '2px solid #00c853',
+                                                background: 'rgba(0, 200, 83, 0.3)',
+                                                color: '#fff', fontWeight: 'bold'
+                                            } : {}),
+                                        }}
+                                        disabled={isLocked}
+                                    >
+                                        <option value="" disabled>Away</option>
+                                        {awayTeams.map((t, j) => (
+                                            <option key={j} value={t.name}>{t.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div style={marginBox}>
+                                    {m.margin ? parseFloat(m.margin).toFixed(1) : ''}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
 
-                {/* --- LEAGUE MATCHES --- */}
-                {leagueMatches.map((m, i) => (
-                    <LeagueCard key={i} match={m} index={i} top={Object.values(pos)[i]} left="40px" />
-                ))}
+                {/* --- TOP TEAMS --- */}
+                <TopTeamBox label="Top Team 1" teamName={topTeams[0]} top="20px" left="290px" />
+                <TopTeamBox label="Top Team 2" teamName={topTeams[1]} top="100px" left="290px" />
+                <TopTeamBox label="Top Team 3" teamName={topTeams[2]} top="180px" left="290px" />
+                <TopTeamBox label="Top Team 4" teamName={topTeams[3]} top="260px" left="290px" />
+                <TopTeamBox label="Top Team 5" teamName={topTeams[4]} top="340px" left="290px" />
 
                 {/* --- BRACKET --- */}
-
-                <BracketCard title="QUALIFIER 1" subTitle="(Rank 1 vs 2)" top={pos.q1} left="350px"
-                    t1="Rank 1" t2="Rank 2"
+                <BracketCard title="Qualifier 1" top="20px" left="540px"
+                    t1={q1T1} t2={q1T2}
+                    winner={matchResults['Qualifier 1']?.winner}
                 />
 
-                <BracketCard title="KNOCKOUT" subTitle="(Rank 3 vs Elim)" top={pos.ko} left="350px"
-                    t1="Rank 3" t2={winners.elim || 'Winner Elim'}
+                <BracketCard title="Knockout" top="159px" left="540px"
+                    t1={koT1} t2={elimWinner || 'Eliminator Winner'}
+                    winner={matchResults['Knockout']?.winner}
                 />
 
-                <BracketCard title="ELIMINATOR" subTitle="(Rank 4 vs 5)" top={pos.elim} left="350px"
-                    t1="Rank 4" t2="Rank 5"
+                <BracketCard title="Eliminator" top="298px" left="540px"
+                    t1={elimT1} t2={elimT2}
+                    winner={matchResults['Eliminator']?.winner}
                 />
 
-                <BracketCard
-                    title="QUALIFIER 2"
-                    subTitle="Q1 Loser vs KO Winner"
-                    top={pos.q2}
-                    left="610px"
-                    width="240px"
-                    height="100px"
-                    hideSeparator={true} // Separator removed here
-                    t1={winners.q1 ? `Loser Q1 (${winners.q1 === 'Rank 1' ? 'Rank 2' : 'Rank 1'})` : 'Loser Q1'}
-                    t2={winners.ko || 'Winner Knockout'}
+                <BracketCard title="Qualifier 2" top="159px" left="767px"
+                    t1={q1Loser || 'Qualifier 1 Loser'} t2={koWinner || 'Knockout Winner'}
+                    winner={matchResults['Qualifier 2']?.winner}
                 />
 
-                <BracketCard title="GRAND FINAL" subTitle="The Ultimate Glory" top={pos.final} left="890px" width="260px" height="100px" isFinal
-                    t1={winners.q1 || 'Qualifier 1 Winner'}
-                    t2={winners.chal || 'Qualifier 2 Winner'}
+                <BracketCard title="Final" top="159px" left="994px" isFinal
+                    t1={q1Winner || 'Qualifier 1 Winner'} t2={q2Winner || 'Qualifier 2 Winner'}
+                    winner={matchResults['Grand Final']?.winner}
                 />
+
+                {/* --- LOCK BUTTON --- */}
+                <div
+                    onClick={handleLock}
+                    style={{
+                        position: 'absolute',
+                        top: '15px',
+                        right: '20px',
+                        zIndex: 20,
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '8px',
+                        background: isLocked
+                            ? 'linear-gradient(135deg, #ffd700, #ffaa00)'
+                            : 'rgba(255,255,255,0.1)',
+                        border: isLocked ? '2px solid #ffd700' : '2px solid rgba(255,255,255,0.3)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                        boxShadow: isLocked ? '0 0 15px rgba(255,215,0,0.4)' : 'none',
+                    }}
+                    title={isLocked ? 'Unlock fixtures' : 'Lock fixtures'}
+                >
+                    <span style={{ fontSize: '1.3rem' }}>{isLocked ? '🔒' : '🔓'}</span>
+                </div>
+
+                {/* --- BOTTOM BUTTONS --- */}
+                <div style={{
+                    position: 'absolute',
+                    bottom: '20px',
+                    right: '20px',
+                    zIndex: 20,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                    alignItems: 'flex-end',
+                }}>
+                    <button
+                        onClick={() => navigate('/points-table')}
+                        style={showPtsBtnStyle}
+                    >
+                        SHOW POINTS TABLE
+                    </button>
+                    <button
+                        onClick={() => isLocked && navigate('/matches')}
+                        disabled={!isLocked}
+                        style={{
+                            ...startMatchBtnStyle,
+                            opacity: isLocked ? 1 : 0.4,
+                            cursor: isLocked ? 'pointer' : 'not-allowed',
+                        }}
+                    >
+                        START MATCH &nbsp; →
+                    </button>
+                </div>
 
             </div>
         </div>
     );
 };
 
-// --- STYLES ---
+// ==================== STYLES ====================
 
 const pageContainer = {
     height: 'calc(100vh - 90px)', width: '100%',
-    background: '#0f172a',
-    position: 'relative', overflowX: 'auto', overflowY: 'hidden'
+    background: 'linear-gradient(180deg, #0a1628 0%, #0f172a 50%, #1a237e 100%)',
+    position: 'relative', overflowX: 'auto', overflowY: 'hidden',
 };
 
 const contentArea = {
-    minWidth: '1200px', height: '100%', position: 'relative'
+    minWidth: '1120px', height: '100%', position: 'relative',
 };
 
 const cardBodyLeague = {
@@ -200,27 +492,63 @@ const cardBodyLeague = {
     border: '1px solid rgba(255,255,255,0.15)',
     borderRadius: '4px', padding: '6px',
     display: 'flex', gap: '6px', alignItems: 'center',
-    height: '100%', boxSizing: 'border-box'
+    height: '100%', boxSizing: 'border-box',
 };
 
 const matchNumberBox = {
-    width: '24px', height: '100%',
+    width: '28px', minWidth: '28px', height: '100%',
     background: '#ffd700', color: '#000',
     borderRadius: '3px', display: 'flex', justifyContent: 'center', alignItems: 'center',
-    fontWeight: 'bold', fontSize: '0.7rem'
+    fontWeight: 'bold', fontSize: '0.7rem',
+};
+
+const marginBox = {
+    width: '36px', minWidth: '36px', height: '100%',
+    background: 'rgba(255,255,255,0.06)',
+    border: '1px solid rgba(255,255,255,0.15)',
+    borderRadius: '3px',
+    display: 'flex', justifyContent: 'center', alignItems: 'center',
+    fontSize: '0.6rem', fontWeight: '700', color: '#ffd700',
 };
 
 const selectStyle = {
-    width: '100%', padding: '3px', fontSize: '0.75rem',
+    width: '100%', padding: '3px', fontSize: '0.7rem',
     background: 'rgba(0,0,0,0.5)', color: 'white',
     border: '1px solid rgba(255,255,255,0.2)', borderRadius: '3px',
-    cursor: 'pointer', outline: 'none'
+    cursor: 'pointer', outline: 'none',
 };
 
 const readOnlyBox = {
-    padding: '4px', background: 'rgba(255,255,255,0.08)',
+    padding: '4px 8px', background: 'rgba(255,255,255,0.08)',
     border: '1px solid rgba(255,255,255,0.1)', borderRadius: '3px',
-    color: '#ccc', textAlign: 'center', fontSize: '0.75rem'
+    color: '#ccc', textAlign: 'center', fontSize: '0.7rem', fontWeight: '600',
+};
+
+const showPtsBtnStyle = {
+    padding: '10px 24px',
+    fontSize: '0.75rem',
+    fontWeight: '800',
+    letterSpacing: '1px',
+    border: '2px solid rgba(255,255,255,0.4)',
+    borderRadius: '6px',
+    background: 'rgba(255,255,255,0.05)',
+    color: 'white',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+};
+
+const startMatchBtnStyle = {
+    padding: '12px 30px',
+    fontSize: '0.85rem',
+    fontWeight: '800',
+    letterSpacing: '1px',
+    border: 'none',
+    borderRadius: '6px',
+    background: 'linear-gradient(45deg, #ffd700, #ffaa00)',
+    color: '#000',
+    cursor: 'pointer',
+    textTransform: 'uppercase',
+    boxShadow: '0 4px 15px rgba(255, 204, 0, 0.4)',
 };
 
 export default Fixtures;

@@ -7,6 +7,7 @@ import Fixtures from './pages/Fixtures';
 import Rules from './pages/Rules';
 import Matches from './pages/Matches';
 import PointsTable from './pages/PointsTable';
+import SelectPlayers from './pages/SelectPlayers';
 import { AuctionProvider } from './context/AuctionContext';
 import TeamDetail from './pages/TeamDetail';
 
@@ -26,6 +27,7 @@ function App() {
           <Route path="/fixtures" element={<Fixtures />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/points-table" element={<PointsTable />} />
+          <Route path="/select-players/:teamName" element={<SelectPlayers />} />
           <Route path="/rules" element={<Rules />} />
         </Routes>
       </Router>

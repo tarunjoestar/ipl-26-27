@@ -25,7 +25,18 @@ const Home = () => {
         const timer = setInterval(() => {
             nextSlide();
         }, 5000);
-        return () => clearInterval(timer);
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            clearInterval(timer);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [currentSlide]);
 
     const nextSlide = () => {
@@ -63,11 +74,29 @@ const Home = () => {
         if (resetPass === 'admin123') {
             if (confirm("Are you sure? This will delete all auction progress.")) {
                 await resetAuctionData();
-                // Clear match data so Matches page starts fresh from Criteria 1
-                localStorage.removeItem('ipl_saved_matches');
-                localStorage.removeItem('ipl_match_results');
-                localStorage.removeItem('ipl_fixture_matches');
+                
+                // Clear ALL auction and match data
+                const keysToClear = [
+                    'isLoggedIn',
+                    'ipl_auction_data',
+                    'ipl_match_players',
+                    'ipl_saved_matches',
+                    'ipl_match_results',
+                    'ipl_fixture_matches',
+                    'ipl_top_teams',
+                    'ipl_selected_match',
+                    'ipl_team_a',
+                    'ipl_team_b',
+                    'ipl_fixtures_locked',
+                    'ipl_points_table'
+                ];
+                keysToClear.forEach(k => localStorage.removeItem(k));
+
+                // Clear session storage
+                sessionStorage.clear();
+
                 setShowResetModal(false);
+                window.location.href = '/'; // Hard redirect to home
             }
         } else {
             alert("Wrong Password!");

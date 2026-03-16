@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuction } from '../context/AuctionContext';
 
 const PointsTable = () => {
     const { teams } = useAuction();
+    const navigate = useNavigate();
 
     // Read match results from localStorage
     const [matchResults, setMatchResults] = useState({});
@@ -14,7 +16,11 @@ const PointsTable = () => {
         } catch { /* ignore */ }
     }, []);
 
-    // Calculate standings from Criteria 1 matches only (league stage)
+    // Check if all Criteria 1 matches are done
+    const leagueMatchKeys = ['M1', 'M2', 'M3', 'M4', 'M5'];
+    const allLeagueDone = leagueMatchKeys.every(key => matchResults[key]);
+
+    // Calculate standings based on Phase 4 logic
     const calculateStandings = () => {
         const standings = {};
 
@@ -22,44 +28,68 @@ const PointsTable = () => {
         teams.forEach(t => {
             standings[t.name] = {
                 name: t.name,
-                played: 0,
-                won: 0,
-                lost: 0,
                 points: 0,
+                margin: 0,
+                played: false,
+                leagueMatchIdx: 999, // default last
+                leagueRank: 999,      // calculated below
             };
         });
 
-        // Process only Criteria 1 matches (M1-M5)
-        const leagueMatchKeys = ['M1', 'M2', 'M3', 'M4', 'M5'];
-        leagueMatchKeys.forEach(key => {
+        // 1. Process Criteria 1 (M1-M5) for margins and match order
+        leagueMatchKeys.forEach((key, idx) => {
             const result = matchResults[key];
             if (!result) return;
 
-            const { teamA, teamB, winner } = result;
-            const loser = winner === teamA ? teamB : teamA;
+            const { teamA, teamB, winner, margin } = result;
+            const marginVal = parseFloat(margin) || 0;
 
-            if (standings[teamA]) {
-                standings[teamA].played += 1;
-            }
-            if (standings[teamB]) {
-                standings[teamB].played += 1;
-            }
             if (standings[winner]) {
-                standings[winner].won += 1;
-                standings[winner].points += 2;
+                standings[winner].margin = marginVal;
+                standings[winner].played = true;
+                standings[winner].leagueMatchIdx = idx;
+                standings[winner].points = 2; // All league winners get 2 points
             }
+
+            const loser = winner === teamA ? teamB : teamA;
             if (standings[loser]) {
-                standings[loser].lost += 1;
+                standings[loser].margin = -marginVal;
+                standings[loser].played = true;
+                standings[loser].leagueMatchIdx = idx;
             }
         });
 
-        // Sort: by points desc, then wins desc, then name asc
+        // 2. Calculate League Stage Rank (Tie-breaker for overall rank)
+        const leagueRanked = Object.values(standings).sort((a, b) => {
+            if (b.margin !== a.margin) return b.margin - a.margin;
+            return a.leagueMatchIdx - b.leagueMatchIdx;
+        });
+        leagueRanked.forEach((team, i) => {
+            standings[team.name].leagueRank = i + 1;
+        });
+
+        // 3. Add Playoff Bonus Points
+        const addBonus = (matchKey, winnerPts, loserPts = 0) => {
+            const res = matchResults[matchKey];
+            if (!res) return;
+            const { teamA, teamB, winner } = res;
+            if (standings[winner]) standings[winner].points += winnerPts;
+            const loser = (winner === teamA) ? teamB : teamA;
+            if (standings[loser] && loserPts > 0) standings[loser].points += loserPts;
+        };
+
+        addBonus('Qualifier 1', 2, 1);
+        addBonus('Eliminator', 0.5);
+        addBonus('Knockout', 0.5);
+        addBonus('Qualifier 2', 1);
+        addBonus('Grand Final', 1);
+
+        // 4. Overall Ranking Sorting
+        // Primary: Total Points (desc), Secondary: League Stage Rank (asc)
         return Object.values(standings)
-            .filter(s => s.played > 0 || teams.length <= 10) // show all teams
             .sort((a, b) => {
                 if (b.points !== a.points) return b.points - a.points;
-                if (b.won !== a.won) return b.won - a.won;
-                return a.name.localeCompare(b.name);
+                return a.leagueRank - b.leagueRank;
             });
     };
 
@@ -72,28 +102,48 @@ const PointsTable = () => {
 
             {/* Content */}
             <div style={contentWrapper}>
+                {/* Back button */}
+                <button
+                    onClick={() => navigate(-1)}
+                    style={{
+                        position: 'absolute',
+                        top: '15px',
+                        left: '15px',
+                        background: 'rgba(255,255,255,0.08)',
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        borderRadius: '6px',
+                        color: '#fff',
+                        padding: '8px 16px',
+                        fontSize: '0.8rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        zIndex: 20,
+                        letterSpacing: '0.5px',
+                    }}
+                >
+                    ← BACK
+                </button>
+
                 {/* Title */}
                 <h1 style={titleStyle}>
                     POINTS TABLE
                 </h1>
-                <p style={subtitleStyle}>IPL 2026 — League Stage Standings</p>
 
                 {/* Table */}
                 <div style={tableWrapper}>
                     <table style={tableStyle}>
                         <thead>
                             <tr>
-                                <th style={{ ...thStyle, width: '60px' }}>#</th>
+                                <th style={{ ...thStyle, width: '60px' }}>Pos</th>
                                 <th style={{ ...thStyle, textAlign: 'left', paddingLeft: '20px' }}>TEAM</th>
-                                <th style={thStyle}>P</th>
-                                <th style={thStyle}>W</th>
-                                <th style={thStyle}>L</th>
                                 <th style={{ ...thStyle, width: '100px' }}>PTS</th>
+                                <th style={{ ...thStyle, width: '120px' }}>MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
                             {standings.map((team, index) => {
-                                const isQualified = index < 5;
+                                const isQualified = index < 5 && allLeagueDone;
+                                const hasPlayed = team.played;
                                 return (
                                     <tr
                                         key={team.name}
@@ -111,9 +161,6 @@ const PointsTable = () => {
                                         <td style={{ ...tdStyle, textAlign: 'left', paddingLeft: '20px', fontWeight: '700' }}>
                                             {team.name}
                                         </td>
-                                        <td style={tdStyle}>{team.played}</td>
-                                        <td style={{ ...tdStyle, color: '#4caf50', fontWeight: '700' }}>{team.won}</td>
-                                        <td style={{ ...tdStyle, color: '#ef5350', fontWeight: '700' }}>{team.lost}</td>
                                         <td style={{
                                             ...tdStyle,
                                             fontWeight: '900',
@@ -121,6 +168,17 @@ const PointsTable = () => {
                                             color: team.points > 0 ? '#ffd700' : '#666',
                                         }}>
                                             {team.points}
+                                        </td>
+                                        <td style={{
+                                            ...tdStyle,
+                                            fontWeight: '700',
+                                            color: hasPlayed
+                                                ? (team.margin > 0 ? '#00e676' : team.margin < 0 ? '#ef5350' : '#888')
+                                                : '#666',
+                                        }}>
+                                            {hasPlayed
+                                                ? (team.margin > 0 ? '+' : '') + team.margin.toFixed(2)
+                                                : '—'}
                                         </td>
                                     </tr>
                                 );
@@ -131,10 +189,17 @@ const PointsTable = () => {
 
                 {/* Legend */}
                 <div style={legendStyle}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ width: '12px', height: '12px', background: '#00c853', borderRadius: '2px', display: 'inline-block' }}></span>
-                        Qualifies for Playoffs (Top 5)
-                    </span>
+                    {allLeagueDone && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ width: '12px', height: '12px', background: '#00c853', borderRadius: '2px', display: 'inline-block' }}></span>
+                            Qualifies for Playoffs (Top 5)
+                        </span>
+                    )}
+                    {!allLeagueDone && (
+                        <span style={{ color: 'rgba(255,255,255,0.4)' }}>
+                            Complete all 5 league matches to see playoff qualifiers
+                        </span>
+                    )}
                 </div>
             </div>
         </div>
@@ -193,7 +258,7 @@ const subtitleStyle = {
 
 const tableWrapper = {
     width: '100%',
-    maxWidth: '800px',
+    maxWidth: '700px',
     borderRadius: '12px',
     overflow: 'hidden',
     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), 0 0 60px rgba(0, 100, 255, 0.1)',

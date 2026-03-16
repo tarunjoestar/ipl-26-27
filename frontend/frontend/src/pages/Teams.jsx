@@ -2,9 +2,11 @@ import { useAuction } from '../context/AuctionContext';
 import TeamCard from '../components/TeamCard';
 
 const Teams = () => {
-    const { teams } = useAuction();
+    const { teams, loading } = useAuction();
 
-    if (!teams || teams.length === 0) return <div style={{ color: 'white', textAlign: 'center', marginTop: '100px' }}>Loading...</div>;
+    if (loading) return <div style={{ color: 'white', textAlign: 'center', marginTop: '100px' }}>Loading teams...</div>;
+
+    if (!teams || teams.length === 0) return <div style={{ color: 'white', textAlign: 'center', marginTop: '100px' }}>No teams configured.</div>;
 
     return (
         <div style={{ 

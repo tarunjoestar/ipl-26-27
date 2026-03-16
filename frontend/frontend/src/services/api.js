@@ -46,9 +46,6 @@ export const resetAuctionData = async () => {
         // Clear login state
         localStorage.removeItem('isLoggedIn');
         
-        // Reload page to fetch the clean data
-        window.location.reload();
-        
         return { success: true };
     } catch (error) {
         console.error("Reset Failed:", error);
