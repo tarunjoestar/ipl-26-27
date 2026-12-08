@@ -199,8 +199,8 @@ const SelectPlayers = () => {
             </div>
 
             {/* Summary Bar */}
-            <div style={summaryBar}>
-                <div style={summaryChips}>
+            <div className="jl-select-summary">
+                <div className="jl-select-chips">
                     <div style={{ ...summaryChip, border: validation.counts.batter === 3 ? '1px solid #00e676' : '1px solid rgba(255,255,255,0.1)' }}>
                         <span>Batters</span><strong>{validation.counts.batter}/3 {validation.counts.wk > 0 && '(WK ✓)'}</strong>
                     </div>
@@ -379,11 +379,13 @@ const logoCircle = {
 const logoImg = { width: '85%', height: '85%', objectFit: 'contain' };
 
 const teamTitleBig = {
-    fontSize: '3rem',
+    fontSize: 'clamp(1.8rem, 5vw, 3rem)',
     fontWeight: '900',
     textTransform: 'uppercase',
     letterSpacing: '2px',
     margin: 0,
+    textAlign: 'center',
+    padding: '0 16px',
     textShadow: '0 4px 10px rgba(0,0,0,0.5)',
 };
 

@@ -24,10 +24,9 @@ const Auction = () => {
         setIsAuthenticated(loggedIn);
     }, []);
 
-    // --- NO SCROLLBARS ---
+    // --- ALLOW SCROLL ON MOBILE / COMPACT SCREENS ---
     useEffect(() => {
-        document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = 'auto'; };
+        document.body.style.overflow = 'auto';
     }, []);
 
     const handleLogin = async () => {
@@ -234,14 +233,14 @@ const Auction = () => {
     };
 
     return (
-        <div style={pageContainer}>
-            <div style={contentWrapper}>
+        <div className="jl-auction-page">
+            <div className="jl-auction-wrapper">
 
-                {/* --- 1. PLAYER CARD (Scaled Down) --- */}
-                <div style={playerCardStyle}>
+                {/* --- 1. PLAYER CARD --- */}
+                <div className="jl-auction-card">
 
-                    {/* LEFT SIDE (Gold Area) */}
-                    <div style={leftSection}>
+                    {/* LEFT SIDE (Accent Area) */}
+                    <div className="jl-auction-left">
 
                         <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}>
                             {/* Photo (Reduced) */}
@@ -294,9 +293,9 @@ const Auction = () => {
                     </div>
 
                     {/* RIGHT SIDE (Stats Overlay) */}
-                    <div style={rightSection}>
+                    <div className="jl-auction-right">
 
-                        <div style={statsContainer}>
+                        <div className="jl-auction-stats">
                             <h3 style={{ color: '#ffd700', borderBottom: '2px solid #ffd700', paddingBottom: '6px', margin: '0 0 12px 0', fontSize: '1.1rem', textTransform: 'uppercase' }}>
                                 Player Statistics
                             </h3>
@@ -361,8 +360,8 @@ const Auction = () => {
                 </div>
 
 
-                {/* --- 2. CONTROLS (Right Panel - Scaled Down) --- */}
-                <div style={controlsPanel}>
+                {/* --- 2. CONTROLS (Right Panel) --- */}
+                <div className="jl-auction-controls">
 
                     {/* Buying Team */}
                     <div style={{ marginBottom: 'auto' }}>

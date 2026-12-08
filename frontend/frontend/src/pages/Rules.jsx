@@ -104,7 +104,7 @@ const Rules = () => {
             <div style={overlay}></div>
 
             {/* Header / Controls */}
-            <div style={headerStyle}>
+            <div className="jl-rules-header" style={headerStyle}>
                 <h1 style={titleStyle}>OFFICIAL RULE BOOK</h1>
                 <div style={controlGroup}>
                     <button onClick={toggleFullScreen} style={actionBtn}>
@@ -121,7 +121,8 @@ const Rules = () => {
                 {/* Left Arrow */}
                 <button 
                     onClick={handlePrev} 
-                    style={{ ...arrowBtn, left: '20px', opacity: currentPage === 1 ? 0.3 : 1 }}
+                    className="jl-rules-arrow"
+                    style={{ ...arrowBtn, left: '12px', opacity: currentPage === 1 ? 0.3 : 1 }}
                     disabled={currentPage === 1}
                 >
                     ❮
@@ -150,7 +151,8 @@ const Rules = () => {
                 {/* Right Arrow */}
                 <button 
                     onClick={handleNext} 
-                    style={{ ...arrowBtn, right: '20px', opacity: currentPage === numPages ? 0.3 : 1 }}
+                    className="jl-rules-arrow"
+                    style={{ ...arrowBtn, right: '12px', opacity: currentPage === numPages ? 0.3 : 1 }}
                     disabled={currentPage === numPages}
                 >
                     ❯
@@ -208,7 +210,7 @@ const headerStyle = {
 };
 
 const titleStyle = {
-    fontSize: '1.6rem',
+    fontSize: 'clamp(1.05rem, 3.5vw, 1.6rem)',
     fontWeight: '900',
     fontFamily: 'var(--jl-font-display)',
     color: 'var(--jl-accent)',

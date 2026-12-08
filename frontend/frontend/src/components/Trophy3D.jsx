@@ -198,11 +198,7 @@ const Trophy3D = ({ modelUrl = assetUrl('/ipl-trophy.glb'), fallbackImg = assetU
     <div
       ref={containerRef}
       aria-label="Interactive 3D TATA IPL Trophy"
-      style={{
-        width: 'clamp(230px, 25vw, 340px)',
-        height: 'clamp(255px, 28vw, 370px)',
-        filter: 'drop-shadow(0 20px 24px rgba(0, 0, 0, 0.40))',
-      }}
+      className="jl-trophy-canvas"
     />
   );
 };

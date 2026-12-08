@@ -492,9 +492,9 @@ const Matches = () => {
                 {/* Main content area */}
                 {availableMatches.length > 0 ? (
                     <>
-                        <div style={mainArea}>
+                        <div className="jl-matches-main">
                             {/* Left column */}
-                            <div style={leftColumn}>
+                            <div className="jl-matches-left">
                                 {/* Select Match row with Calculate button */}
                                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                                     <div style={dropdownContainer}>
@@ -558,7 +558,7 @@ const Matches = () => {
 
                         {/* Bottom section — Team cards & Winner */}
                         <div style={bottomSection}>
-                            <div style={teamCardContainer}>
+                            <div className="jl-matches-cards">
                                 {/* Team A Card */}
                                 <div style={teamCard}>
                                     <div style={{ ...teamCardHeader, background: 'linear-gradient(90deg, #00c853, #1b5e20)' }}>
@@ -831,11 +831,11 @@ const calcBtnStyle = {
 const formulaBox = {
     flex: 1,
     minHeight: '198px',
+    width: '100%',
     maxWidth: '495px',
     background: 'var(--jl-card-bg)',
     backdropFilter: 'blur(14px)',
     borderRadius: '18px',
-    marginLeft: 'auto',
     boxShadow: '0 8px 0 var(--jl-border)',
     border: '2px solid var(--jl-border)',
     display: 'flex',

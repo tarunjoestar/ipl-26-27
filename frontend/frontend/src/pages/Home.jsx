@@ -74,20 +74,7 @@ const Home = () => {
   };
 
   return (
-    <main
-      ref={stageRef}
-      style={{
-        position: 'relative',
-        minHeight: 'calc(100vh - 76px)',
-        width: '100%',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '12px 20px 26px',
-        userSelect: 'none',
-      }}
-    >
+    <main ref={stageRef} className="jl-hero-main">
       {/* TOP BAR: RESET PILL */}
       <div
         style={{
@@ -149,26 +136,7 @@ const Home = () => {
                   onMouseEnter={() => setActiveLetter(letterKey)}
                   onMouseLeave={() => setActiveLetter(null)}
                   onClick={() => setActiveLetter(isActive ? null : letterKey)}
-                  style={{
-                    position: 'relative',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--jl-font-poster)',
-                    fontWeight: 400,
-                    fontSize: 'clamp(9.5rem, 25vw, 29rem)',
-                    lineHeight: 0.78,
-                    letterSpacing: '-0.03em',
-                    color: 'var(--jl-accent)',
-                    WebkitTextStroke: '5px var(--jl-border)',
-                    paintOrder: 'stroke fill',
-                    padding: '0 0.01em',
-                    transform: isActive
-                      ? `scaleX(0.80) scaleY(1.42) rotate(${idx % 2 === 0 ? -2.5 : 2.5}deg)`
-                      : 'scaleX(0.76) scaleY(1.34)',
-                    transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
+                  className={`jl-poster-letter ${isActive ? (idx % 2 === 0 ? 'is-active-even' : 'is-active-odd') : ''}`}
                 >
                   {char}
                 </div>
@@ -177,17 +145,7 @@ const Home = () => {
           </div>
 
           {/* CENTERPIECE: Interactive 3D GLB TATA IPL Trophy between IPL & 27 */}
-          <div
-            style={{
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              marginTop: '-12px',
-              zIndex: 5,
-            }}
-          >
+          <div className="jl-hero-trophy-wrap">
             <div
               style={{
                 position: 'absolute',
@@ -221,56 +179,12 @@ const Home = () => {
                   onMouseEnter={() => setActiveLetter(letterKey)}
                   onMouseLeave={() => setActiveLetter(null)}
                   onClick={() => setActiveLetter(isActive ? null : letterKey)}
-                  style={{
-                    position: 'relative',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--jl-font-poster)',
-                    fontWeight: 400,
-                    fontSize: 'clamp(9.5rem, 25vw, 29rem)',
-                    lineHeight: 0.78,
-                    letterSpacing: '-0.03em',
-                    color: 'var(--jl-accent)',
-                    WebkitTextStroke: '5px var(--jl-border)',
-                    paintOrder: 'stroke fill',
-                    padding: '0 0.01em',
-                    transform: isActive
-                      ? `scaleX(0.80) scaleY(1.42) rotate(${idx % 2 === 0 ? -2.5 : 2.5}deg)`
-                      : 'scaleX(0.76) scaleY(1.34)',
-                    transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
+                  className={`jl-poster-letter ${isActive ? (idx % 2 === 0 ? 'is-active-even' : 'is-active-odd') : ''}`}
                 >
                   {char}
 
                   {/* MEGA 27! sticker on 7 */}
-                  {idx === 1 && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '5%',
-                        right: '-18%',
-                        background: 'var(--jl-highlight)',
-                        color: '#000',
-                        border: '2px solid #222',
-                        borderRadius: '51px',
-                        padding: '4px 14px',
-                        fontFamily: 'var(--jl-font-hand)',
-                        fontWeight: 400,
-                        fontSize: 'clamp(0.95rem, 1.45vw, 1.4rem)',
-                        lineHeight: 1.2,
-                        letterSpacing: '0.04em',
-                        WebkitTextStroke: '0px',
-                        whiteSpace: 'nowrap',
-                        transform: 'scaleX(1.30) scaleY(0.75) rotate(11deg)',
-                        boxShadow: '0 4px 0 #222',
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      MEGA 27!
-                    </div>
-                  )}
+                  {idx === 1 && <div className="jl-mega-badge">MEGA 27!</div>}
                 </div>
               );
             })}
@@ -280,6 +194,7 @@ const Home = () => {
 
       {/* BOTTOM ACTION BAR */}
       <div
+        className="jl-hero-bottom"
         style={{
           position: 'relative',
           zIndex: 20,
@@ -308,7 +223,7 @@ const Home = () => {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <div className="jl-hero-actions" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <button
             onClick={() => navigate('/teams')}
             className="jl-pill-btn"

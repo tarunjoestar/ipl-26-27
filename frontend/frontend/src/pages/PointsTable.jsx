@@ -101,7 +101,7 @@ const PointsTable = () => {
             <div style={overlay}></div>
 
             {/* Content */}
-            <div style={contentWrapper}>
+            <div className="jl-points-wrapper" style={contentWrapper}>
                 {/* Back button */}
                 <button
                     onClick={() => navigate(-1)}
@@ -237,11 +237,11 @@ const contentWrapper = {
 
 const titleStyle = {
     textAlign: 'center',
-    fontSize: '3rem',
+    fontSize: 'clamp(2rem, 6vw, 3rem)',
     fontWeight: '900',
     letterSpacing: '-0.02em',
     textTransform: 'uppercase',
-    margin: '0',
+    margin: '30px 0 0',
     color: 'var(--jl-accent)',
     WebkitTextStroke: '1.5px var(--jl-border)',
     fontFamily: 'var(--jl-font-display)',
@@ -261,7 +261,7 @@ const tableWrapper = {
     width: '100%',
     maxWidth: '720px',
     borderRadius: '18px',
-    overflow: 'hidden',
+    overflowX: 'auto',
     boxShadow: '0 10px 0 var(--jl-border)',
     border: '2px solid var(--jl-border)',
 };

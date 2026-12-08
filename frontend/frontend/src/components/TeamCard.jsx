@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 const TeamCard = ({ team }) => {
   return (
-    <Link to={`/team/${team.id}`} style={{ textDecoration: 'none' }}>
+    <Link to={`/team/${team.id}`} style={{ textDecoration: 'none', width: '100%', maxWidth: '300px' }}>
       <div
         style={{
           position: 'relative',
@@ -11,7 +11,7 @@ const TeamCard = ({ team }) => {
           border: '2px solid var(--jl-border)',
           overflow: 'hidden',
           height: '330px',
-          width: '300px',
+          width: '100%',
           boxShadow: '0 8px 0 var(--jl-border)',
           transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease',
           cursor: 'pointer',
