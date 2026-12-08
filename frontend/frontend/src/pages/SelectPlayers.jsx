@@ -316,17 +316,19 @@ const SelectPlayers = () => {
 // ==================== STYLES ====================
 
 const pageContainer = {
-    minHeight: '100vh',
-    background: '#0a0e1a',
+    minHeight: 'calc(100vh - 76px)',
+    background: 'transparent',
     color: 'white',
     paddingBottom: '40px',
-    fontFamily: "'Segoe UI', Roboto, sans-serif",
+    fontFamily: 'var(--jl-font-body)',
 };
 
 const headerSection = (color) => ({
     position: 'relative',
-    height: '320px',
-    background: color || '#1a237e',
+    height: '300px',
+    background: color || 'var(--jl-bg-deep)',
+    borderTop: '2px solid var(--jl-border)',
+    borderBottom: '2px solid var(--jl-border)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -386,27 +388,27 @@ const teamTitleBig = {
 };
 
 const navBackBtn = {
-    background: 'rgba(255,255,255,0.1)',
-    border: '1px solid rgba(255,255,255,0.2)',
-    borderRadius: '20px',
-    color: 'white',
-    padding: '8px 20px',
-    fontSize: '0.85rem',
-    fontWeight: '700',
-    cursor: 'pointer',
-    backdropFilter: 'blur(5px)',
-};
-
-const navConfirmBtn = {
-    background: '#f9a825',
-    border: 'none',
-    borderRadius: '20px',
+    background: 'var(--jl-surface)',
+    border: '2px solid var(--jl-border)',
+    borderRadius: '51px',
     color: '#000',
-    padding: '10px 24px',
+    padding: '8px 20px',
     fontSize: '0.9rem',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(249, 168, 37, 0.4)',
+    boxShadow: '0 4px 0 var(--jl-border)',
+};
+
+const navConfirmBtn = {
+    background: 'var(--jl-highlight)',
+    border: '2px solid var(--jl-border)',
+    borderRadius: '51px',
+    color: '#000',
+    padding: '10px 24px',
+    fontSize: '0.95rem',
+    fontWeight: '800',
+    cursor: 'pointer',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const summaryBar = {
@@ -414,8 +416,9 @@ const summaryBar = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 40px',
-    background: '#12192b',
-    borderBottom: '1px solid rgba(255,255,255,0.05)',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(12px)',
+    borderBottom: '2px solid var(--jl-border)',
 };
 
 const summaryChips = { display: 'flex', gap: '15px' };
@@ -466,9 +469,11 @@ const sectionLine = {
 
 const tableWrapper = {
     overflowX: 'auto',
-    borderRadius: '12px',
-    border: '1px solid rgba(255,255,255,0.05)',
-    background: 'rgba(255,255,255,0.02)',
+    borderRadius: '16px',
+    border: '2px solid var(--jl-border)',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(12px)',
+    boxShadow: '0 8px 0 var(--jl-border)',
 };
 
 const tableStyle = { width: '100%', borderCollapse: 'collapse', minWidth: '800px' };

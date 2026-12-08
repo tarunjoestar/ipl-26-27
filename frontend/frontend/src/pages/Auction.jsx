@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuction } from '../context/AuctionContext';
 import { loginUser } from '../services/api';
+import { assetUrl } from '../utils/assetUrl';
 
 const Auction = () => {
     const navigate = useNavigate();
@@ -142,7 +143,7 @@ const Auction = () => {
             };
 
             return (
-                <div style={{ ...pageContainer, background: 'url(/stadium_bg.jpg) center/cover no-repeat', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', overflowY: 'auto' }}>
+                <div style={{ ...pageContainer, background: `url(${assetUrl('/stadium_bg.jpg')}) center/cover no-repeat`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', overflowY: 'auto' }}>
                     <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(circle, transparent 20%, #0f172a 100%)', zIndex: 1, pointerEvents: 'none' }}></div>
                     
                     <div style={{ zIndex: 2, width: '100%', maxWidth: '1100px', padding: '40px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '20px' }}>
@@ -222,7 +223,8 @@ const Auction = () => {
                 import('../services/api').then(({ resetAuctionData }) => {
                     resetAuctionData().then(() => {
                         localStorage.clear();
-                        window.location.href = '/';
+                        window.location.hash = '#/';
+                        window.location.reload();
                     });
                 });
             }
@@ -429,7 +431,7 @@ const Auction = () => {
 // --- STYLES (Kept exactly as previous 10% reduced version) ---
 
 const pageContainer = {
-    height: 'calc(100vh - 90px)',
+    height: 'calc(100vh - 76px)',
     overflow: 'hidden',
     display: 'flex', justifyContent: 'center', alignItems: 'center',
     padding: '20px',
@@ -440,8 +442,8 @@ const pageContainer = {
 const contentWrapper = {
     display: 'flex',
     width: '100%',
-    maxWidth: '1100px',
-    height: '450px',
+    maxWidth: '1120px',
+    height: '460px',
     justifyContent: 'space-between',
     alignItems: 'stretch'
 };
@@ -450,24 +452,20 @@ const contentWrapper = {
 const playerCardStyle = {
     flex: '1',
     marginRight: '25px',
-    borderRadius: '12px',
-    boxShadow: '0 15px 40px rgba(0,0,0,0.6)',
-    border: '3px solid #fff',
+    borderRadius: '20px',
+    boxShadow: '0 10px 0 var(--jl-border)',
+    border: '2px solid var(--jl-border)',
     overflow: 'hidden',
     position: 'relative',
 
-    // Gradient
     background: `
-        linear-gradient(90deg, 
-            #ffd700 0%, 
-            #ffd700 25%, 
-            rgba(255, 215, 0, 0.8) 35%, 
-            rgba(0,0,0,0.4) 55%
-        ),
-        url('/slide2.jpg')
+        linear-gradient(95deg, 
+            var(--jl-accent) 0%, 
+            var(--jl-accent) 36%, 
+            var(--jl-card-bg) 56%,
+            var(--jl-card-bg) 100%
+        )
     `,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
     display: 'flex'
 };
 
@@ -518,53 +516,55 @@ const statRow = {
 
 // --- CONTROLS ---
 const controlsPanel = {
-    width: '220px',
+    width: '235px',
     display: 'flex', flexDirection: 'column',
     justifyContent: 'flex-start',
-    gap: '15px',
-    background: 'rgba(0, 0, 0, 0.7)',
-    padding: '20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+    gap: '14px',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(14px)',
+    padding: '20px', borderRadius: '20px', border: '2px solid var(--jl-border)',
+    boxShadow: '0 10px 0 var(--jl-border)'
 };
 
 const teamSelectStyle = {
     width: '100%', padding: '10px', fontSize: '0.9rem', fontWeight: 'bold',
-    background: '#0056b3', color: 'white', border: '1px solid white', borderRadius: '5px',
+    background: 'var(--jl-surface)', color: '#000', border: '1.5px solid var(--jl-border)', borderRadius: '10px',
     cursor: 'pointer', outline: 'none'
 };
 
 const bidInputStyle = {
     width: '100%', padding: '10px', fontSize: '1.1rem', fontWeight: 'bold',
-    textAlign: 'center', borderRadius: '5px', border: 'none', outline: 'none'
+    textAlign: 'center', borderRadius: '10px', border: '1.5px solid var(--jl-border)', outline: 'none'
 };
 
 const soldBtnStyle = {
-    width: '100%', padding: '10px', fontSize: '1.1rem', fontWeight: 'bold',
-    background: 'linear-gradient(135deg, #2e7d32, #1b5e20)', color: 'white', border: 'none', borderRadius: '8px',
+    width: '100%', padding: '11px', fontSize: '1.05rem', fontWeight: '800',
+    background: 'var(--jl-accent)', color: '#000', border: '1.5px solid var(--jl-border)', borderRadius: '51px',
     cursor: 'pointer', textTransform: 'uppercase',
-    boxShadow: '0 4px 12px rgba(46, 125, 50, 0.4)',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const unsoldBtnStyle = {
-    width: '100%', padding: '10px', fontSize: '1.1rem', fontWeight: 'bold',
-    background: 'linear-gradient(135deg, #d32f2f, #b71c1c)', color: 'white', border: 'none', borderRadius: '8px',
+    width: '100%', padding: '11px', fontSize: '1.05rem', fontWeight: '800',
+    background: '#ff6b6b', color: '#000', border: '1.5px solid var(--jl-border)', borderRadius: '51px',
     cursor: 'pointer', textTransform: 'uppercase',
-    boxShadow: '0 4px 12px rgba(211, 47, 47, 0.4)',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const startAuctionBtnStyle = {
-    width: '100%', padding: '12px', fontSize: '0.9rem', fontWeight: '800',
-    background: 'transparent', color: '#ffd700', border: '2px solid #ffd700', borderRadius: '8px',
+    width: '100%', padding: '12px', fontSize: '0.95rem', fontWeight: '800',
+    background: 'var(--jl-highlight)', color: '#000', border: '1.5px solid var(--jl-border)', borderRadius: '51px',
     cursor: 'pointer', textTransform: 'uppercase',
-    marginTop: '10px', letterSpacing: '1px',
-    transition: 'all 0.3s ease'
+    marginTop: '10px', letterSpacing: '0.5px',
+    boxShadow: '0 4px 0 var(--jl-border)',
+    transition: 'all 0.2s ease'
 };
 
 // --- UTILS ---
-const loadingStyle = { height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontSize: '1.5rem', background: 'rgba(0,0,0,0.8)' };
-const loginBoxStyle = { background: 'white', padding: '30px', borderRadius: '10px', width: '300px', textAlign: 'center' };
-const loginInputStyle = { width: '100%', padding: '10px', marginBottom: '15px', border: '1px solid #ccc', borderRadius: '5px' };
-const loginBtnStyle = { width: '100%', padding: '10px', background: '#1e3c72', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' };
+const loadingStyle = { height: 'calc(100vh - 76px)', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--jl-accent)', fontSize: '1.5rem', background: 'transparent' };
+const loginBoxStyle = { background: 'white', color: '#000', padding: '30px', borderRadius: '20px', border: '2px solid var(--jl-border)', boxShadow: '0 10px 0 var(--jl-border)', width: '320px', textAlign: 'center' };
+const loginInputStyle = { width: '100%', padding: '10px 12px', marginBottom: '12px', border: '1.5px solid var(--jl-border)', borderRadius: '10px' };
+const loginBtnStyle = { width: '100%', padding: '11px', background: 'var(--jl-highlight)', color: '#000', border: '1.5px solid var(--jl-border)', borderRadius: '51px', cursor: 'pointer', fontWeight: '800', boxShadow: '0 4px 0 var(--jl-border)' };
 
 // --- ROLE TABLE STYLES ---
 const roleHeaderStyle = { color: '#ffd700', borderLeft: '4px solid #ffd700', paddingLeft: '15px', marginBottom: '15px', fontSize: '1.3rem', textTransform: 'uppercase', fontWeight: '800', letterSpacing: '1px' };

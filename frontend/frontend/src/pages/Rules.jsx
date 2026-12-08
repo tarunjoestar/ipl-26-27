@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { assetUrl } from '../utils/assetUrl';
 
 const Rules = () => {
     const [numPages, setNumPages] = useState(0);
@@ -9,7 +10,7 @@ const Rules = () => {
 
     // --- 1. LOAD PDF (Once on mount) ---
     useEffect(() => {
-        const url = '/Rule_Book.pdf';
+        const url = assetUrl('/Rule_Book.pdf');
         const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
         if (!pdfjsLib) return;
         
@@ -159,7 +160,7 @@ const Rules = () => {
             {/* Footer */}
             {!isFullScreen && (
                 <div style={footerStyle}>
-                    © SASTRA E-CELL 2026 • IPL AUCTION SIMULATOR
+                    © SASTRA E-CELL 2027 • IPL AUCTION SIMULATOR
                 </div>
             )}
         </div>
@@ -170,8 +171,8 @@ const Rules = () => {
 
 const pageContainer = {
     position: 'relative',
-    height: 'calc(100vh - 90px)',
-    background: '#0f172a',
+    height: 'calc(100vh - 76px)',
+    background: 'transparent',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
@@ -190,43 +191,43 @@ const fullScreenContainer = {
 const overlay = {
     position: 'absolute',
     inset: 0,
-    background: 'radial-gradient(circle, transparent 20%, #020617 100%)',
+    background: 'radial-gradient(circle, transparent 35%, rgba(0, 0, 0, 0.25) 100%)',
     zIndex: 0
 };
 
 const headerStyle = {
     position: 'relative',
     zIndex: 10,
-    padding: '20px 40px',
+    padding: '16px 32px',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    background: 'rgba(0,0,0,0.4)',
-    borderBottom: '1px solid rgba(255,255,255,0.1)',
-    backdropFilter: 'blur(10px)',
+    background: 'var(--jl-card-bg)',
+    borderBottom: '2px solid var(--jl-border)',
+    backdropFilter: 'blur(12px)',
 };
 
 const titleStyle = {
-    fontSize: '1.5rem',
+    fontSize: '1.6rem',
     fontWeight: '900',
-    color: '#ffd700',
+    fontFamily: 'var(--jl-font-display)',
+    color: 'var(--jl-accent)',
     margin: 0,
-    letterSpacing: '2px',
-    textShadow: '0 2px 10px rgba(0,0,0,0.5)',
+    letterSpacing: '-0.02em',
 };
 
-const controlGroup = { display: 'flex', alignItems: 'center', gap: '20px' };
+const controlGroup = { display: 'flex', alignItems: 'center', gap: '16px' };
 
 const actionBtn = {
     padding: '8px 20px',
-    background: '#ffd700',
+    background: 'var(--jl-highlight)',
     color: '#000',
-    border: 'none',
-    borderRadius: '4px',
+    border: '1.5px solid var(--jl-border)',
+    borderRadius: '51px',
     fontWeight: '800',
-    fontSize: '0.8rem',
+    fontSize: '0.85rem',
     cursor: 'pointer',
-    transition: 'all 0.3s'
+    transition: 'all 0.2s'
 };
 
 const pageIndicator = {
@@ -298,9 +299,11 @@ const footerStyle = {
     position: 'relative',
     zIndex: 10,
     textAlign: 'center',
-    padding: '15px',
-    color: '#475569',
-    fontSize: '0.8rem',
+    padding: '12px',
+    color: 'var(--jl-accent)',
+    fontFamily: 'var(--jl-font-display)',
+    fontWeight: 700,
+    fontSize: '0.9rem',
     letterSpacing: '1px'
 };
 

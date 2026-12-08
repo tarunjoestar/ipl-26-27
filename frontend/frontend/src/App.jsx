@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';         // Import Home
 import Auction from './pages/Auction';
@@ -9,29 +9,32 @@ import Matches from './pages/Matches';
 import PointsTable from './pages/PointsTable';
 import SelectPlayers from './pages/SelectPlayers';
 import { AuctionProvider } from './context/AuctionContext';
+import { ThemeProvider } from './context/ThemeContext';
 import TeamDetail from './pages/TeamDetail';
 
 function App() {
   return (
-    <AuctionProvider>
-      <Router>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/auction" element={<Auction />} />
-          <Route path="/teams" element={<Teams />} />
+    <ThemeProvider>
+      <AuctionProvider>
+        <Router>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/auction" element={<Auction />} />
+            <Route path="/teams" element={<Teams />} />
 
-          {/* Add this new route for dynamic team pages */}
-          <Route path="/team/:id" element={<TeamDetail />} />
+            {/* Add this new route for dynamic team pages */}
+            <Route path="/team/:id" element={<TeamDetail />} />
 
-          <Route path="/fixtures" element={<Fixtures />} />
-          <Route path="/matches" element={<Matches />} />
-          <Route path="/points-table" element={<PointsTable />} />
-          <Route path="/select-players/:teamName" element={<SelectPlayers />} />
-          <Route path="/rules" element={<Rules />} />
-        </Routes>
-      </Router>
-    </AuctionProvider>
+            <Route path="/fixtures" element={<Fixtures />} />
+            <Route path="/matches" element={<Matches />} />
+            <Route path="/points-table" element={<PointsTable />} />
+            <Route path="/select-players/:teamName" element={<SelectPlayers />} />
+            <Route path="/rules" element={<Rules />} />
+          </Routes>
+        </Router>
+      </AuctionProvider>
+    </ThemeProvider>
   );
 }
 

@@ -1,9 +1,24 @@
-/* GLOBAL RESET */
+/* JUICYLADS-INSPIRED DESIGN SYSTEM & THEME TOKENS */
 :root {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  box-sizing: border-box; /* Crucial for sizing */
+  --jl-bg: #608a13;
+  --jl-bg-deep: #436409;
+  --jl-accent: #deffa1;
+  --jl-highlight: #ffdb3b;
+  --jl-surface: #ffffff;
+  --jl-ink: #000000;
+  --jl-border: #222222;
+  --jl-muted: rgba(255, 255, 255, 0.78);
+  --jl-card-bg: rgba(17, 24, 12, 0.76);
+  --jl-card-ink: #ffffff;
+  --jl-font-display: 'Barlow Condensed', 'Barlow Semi Condensed', 'Inter', sans-serif;
+  --jl-font-poster: 'Anton', 'Barlow Condensed', sans-serif;
+  --jl-font-hand: 'Delicious Handrawn', cursive;
+  --jl-font-body: 'Barlow Semi Condensed', 'Inter', sans-serif;
+
+  font-family: var(--jl-font-body);
+  line-height: 1.45;
+  font-weight: 500;
+  box-sizing: border-box;
 }
 
 *, *::before, *::after {
@@ -12,22 +27,152 @@
   padding: 0;
 }
 
-body {
-  margin: 0;
-  padding: 0;
+html, body {
   min-width: 320px;
   min-height: 100vh;
-  
-  /* --- THE GLOBAL STADIUM BACKGROUND --- */
-  background: url('/stadium_bg.jpg') no-repeat center center fixed;
-  background-size: cover;
-  
-  color: white; /* Default text to white for readability */
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--jl-bg);
+  color: var(--jl-surface);
+  font-family: var(--jl-font-body);
   overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-/* Scrollbar Styling (Optional: to match blue theme) */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); }
-::-webkit-scrollbar-thumb { background: #00c6ff; border-radius: 4px; }
+/* Modern architectural checked grid lines backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.10) 0%, rgba(0, 0, 0, 0.22) 100%);
+  background-size: 36px 36px, 36px 36px, 144px 144px, 144px 144px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0, center;
+}
+
+/* Responsive hero split row: IPL | 3D Trophy | 27 */
+.jl-hero-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(10px, 2.2vw, 34px);
+}
+
+@media (max-width: 767px) {
+  .jl-hero-stage {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.28); }
+::-webkit-scrollbar-thumb { background: var(--jl-accent); border-radius: 99px; border: 1px solid var(--jl-border); }
+
+/* Staggered letter hover effect (Label — Text Stagger) */
+.jl-stagger-label {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.05em;
+  letter-spacing: -0.04em;
+}
+
+.jl-stagger-char {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.jl-nav-link:hover .jl-stagger-char {
+  transform: translateY(-2px);
+}
+
+/* Rotating swatch icon */
+@keyframes jlSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.jl-swatch-spin {
+  animation: jlSpinSlow 18s linear infinite;
+}
+
+.jl-swatch-btn:hover .jl-swatch-spin {
+  animation-duration: 3.5s;
+}
+
+/* Subtle idle float for the 3D IPL trophy stage */
+@keyframes jlTrophyFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.jl-trophy-float {
+  animation: jlTrophyFloat 4.8s ease-in-out infinite;
+}
+
+/* Poster condensed typography helpers */
+.jl-bracket-tag {
+  font-family: var(--jl-font-hand);
+  letter-spacing: 0.04em;
+  font-size: 1.35rem;
+  color: var(--jl-accent);
+}
+
+.jl-poster-card {
+  background: var(--jl-card-bg);
+  border: 1.5px solid var(--jl-border);
+  border-radius: 18px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.jl-pill-btn {
+  border-radius: 51px;
+  font-family: var(--jl-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  border: 1.5px solid var(--jl-border);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jl-pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--jl-border);
+}
+
+.jl-pill-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 0 var(--jl-border);
+}
+
+/* Responsive Navbar helpers */
+.jl-nav-desktop {
+  display: flex;
+}
+.jl-nav-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .jl-nav-desktop {
+    display: none;
+  }
+  .jl-nav-mobile {
+    display: flex;
+  }
+}

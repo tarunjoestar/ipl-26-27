@@ -210,7 +210,7 @@ const PointsTable = () => {
 
 const pageContainer = {
     position: 'relative',
-    minHeight: 'calc(100vh - 90px)',
+    minHeight: 'calc(100vh - 76px)',
     width: '100%',
     overflow: 'hidden',
     display: 'flex',
@@ -220,7 +220,7 @@ const pageContainer = {
 const overlay = {
     position: 'absolute',
     top: 0, left: 0, width: '100%', height: '100%',
-    background: 'linear-gradient(180deg, rgba(10, 20, 60, 0.85) 0%, rgba(5, 10, 40, 0.95) 100%)',
+    background: 'radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.25) 100%)',
     zIndex: 0,
 };
 
@@ -237,50 +237,52 @@ const contentWrapper = {
 
 const titleStyle = {
     textAlign: 'center',
-    fontSize: '2.8rem',
+    fontSize: '3rem',
     fontWeight: '900',
-    letterSpacing: '4px',
+    letterSpacing: '-0.02em',
     textTransform: 'uppercase',
     margin: '0',
-    color: '#ffcc00',
-    textShadow: '0 0 20px rgba(255, 204, 0, 0.6)',
-    fontFamily: "'Segoe UI', 'Impact', sans-serif",
+    color: 'var(--jl-accent)',
+    WebkitTextStroke: '1.5px var(--jl-border)',
+    fontFamily: 'var(--jl-font-display)',
 };
 
 const subtitleStyle = {
     textAlign: 'center',
-    fontSize: '1rem',
-    color: 'rgba(255, 255, 255, 0.5)',
-    letterSpacing: '2px',
+    fontSize: '1.15rem',
+    color: 'var(--jl-highlight)',
+    fontFamily: 'var(--jl-font-hand)',
+    letterSpacing: '1px',
     margin: '0 0 15px 0',
     fontWeight: '500',
 };
 
 const tableWrapper = {
     width: '100%',
-    maxWidth: '700px',
-    borderRadius: '12px',
+    maxWidth: '720px',
+    borderRadius: '18px',
     overflow: 'hidden',
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), 0 0 60px rgba(0, 100, 255, 0.1)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    boxShadow: '0 10px 0 var(--jl-border)',
+    border: '2px solid var(--jl-border)',
 };
 
 const tableStyle = {
     width: '100%',
     borderCollapse: 'collapse',
-    background: 'rgba(15, 23, 42, 0.9)',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(14px)',
 };
 
 const thStyle = {
     padding: '14px 12px',
     textAlign: 'center',
-    fontSize: '0.8rem',
+    fontSize: '0.85rem',
     fontWeight: '800',
-    letterSpacing: '2px',
-    color: 'rgba(255, 255, 255, 0.7)',
+    letterSpacing: '1px',
+    color: 'var(--jl-accent)',
     textTransform: 'uppercase',
-    background: 'linear-gradient(180deg, rgba(30, 60, 114, 0.9), rgba(20, 40, 80, 0.9))',
-    borderBottom: '2px solid rgba(255, 204, 0, 0.3)',
+    background: 'rgba(0, 0, 0, 0.55)',
+    borderBottom: '2px solid var(--jl-border)',
 };
 
 const trStyle = {

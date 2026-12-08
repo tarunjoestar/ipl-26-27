@@ -691,7 +691,7 @@ const Matches = () => {
 
 const pageContainer = {
     position: 'relative',
-    minHeight: 'calc(100vh - 90px)',
+    minHeight: 'calc(100vh - 76px)',
     width: '100%',
     overflow: 'hidden',
     display: 'flex',
@@ -701,7 +701,7 @@ const pageContainer = {
 const overlay = {
     position: 'absolute',
     top: 0, left: 0, width: '100%', height: '100%',
-    background: 'linear-gradient(180deg, rgba(10, 20, 60, 0.85) 0%, rgba(5, 10, 40, 0.95) 100%)',
+    background: 'radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.25) 100%)',
     zIndex: 0,
 };
 
@@ -717,12 +717,14 @@ const contentWrapper = {
 
 const titleStyle = {
     textAlign: 'center',
-    fontSize: '2.5rem',
+    fontSize: '2.7rem',
     fontWeight: '900',
-    letterSpacing: '4px',
+    letterSpacing: '-0.02em',
     textTransform: 'uppercase',
     margin: '0',
-    fontFamily: "'Segoe UI', 'Impact', sans-serif",
+    color: 'var(--jl-accent)',
+    WebkitTextStroke: '1.5px var(--jl-border)',
+    fontFamily: 'var(--jl-font-display)',
 };
 
 const mainArea = {
@@ -748,30 +750,27 @@ const selectMatchStyle = {
     width: '100%',
     padding: '14px 26px',
     fontSize: '1.1rem',
-    fontWeight: '700',
-    letterSpacing: '1px',
-    background: 'linear-gradient(135deg, #0d47a1, #1a237e)',
-    color: 'white',
-    border: '2px solid rgba(255,255,255,0.2)',
-    borderRadius: '30px',
+    fontWeight: '800',
+    letterSpacing: '-0.01em',
+    backgroundColor: 'var(--jl-surface)',
+    color: '#000',
+    border: '2px solid var(--jl-border)',
+    boxShadow: '0 4px 0 var(--jl-border)',
+    borderRadius: '51px',
     cursor: 'pointer',
     outline: 'none',
     appearance: 'none',
     WebkitAppearance: 'none',
     MozAppearance: 'none',
     textAlign: 'center',
-    // Options styling
-    color: 'white',
-    backgroundColor: '#0d47a1',
-    border: '2px solid #0d47a1',
 };
 
 const dropdownArrow = {
     position: 'absolute',
-    right: '15px',
+    right: '18px',
     top: '50%',
     transform: 'translateY(-50%)',
-    color: 'white',
+    color: '#000',
     fontSize: '1rem',
     pointerEvents: 'none',
 };
@@ -833,11 +832,12 @@ const formulaBox = {
     flex: 1,
     minHeight: '198px',
     maxWidth: '495px',
-    background: 'linear-gradient(135deg, rgba(20, 30, 60, 0.95), rgba(15, 25, 50, 0.9))',
-    borderRadius: '16px',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(14px)',
+    borderRadius: '18px',
     marginLeft: 'auto',
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    boxShadow: '0 8px 0 var(--jl-border)',
+    border: '2px solid var(--jl-border)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -938,14 +938,18 @@ const baseBtnStyle = {
 
 const saveBtnStyle = {
     ...baseBtnStyle,
-    background: 'linear-gradient(45deg, #ffcc00, #ffaa00)',
-    color: '#000', boxShadow: '0 4px 15px rgba(255, 204, 0, 0.4)',
+    background: 'var(--jl-highlight)',
+    color: '#000',
+    border: '2px solid var(--jl-border)',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const backBtnStyle = {
     ...baseBtnStyle,
-    background: 'rgba(255,255,255,0.1)',
-    color: 'white', border: '1px solid rgba(255,255,255,0.3)',
+    background: 'var(--jl-surface)',
+    color: '#000',
+    border: '2px solid var(--jl-border)',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const resultsSection = {

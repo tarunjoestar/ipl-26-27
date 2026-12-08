@@ -478,8 +478,10 @@ const Fixtures = () => {
 // ==================== STYLES ====================
 
 const pageContainer = {
-    height: 'calc(100vh - 90px)', width: '100%',
-    background: 'linear-gradient(180deg, #0a1628 0%, #0f172a 50%, #1a237e 100%)',
+    height: 'calc(100vh - 76px)', width: '100%',
+    background: 'var(--jl-card-bg)',
+    backdropFilter: 'blur(12px)',
+    borderTop: '2px solid var(--jl-border)',
     position: 'relative', overflowX: 'auto', overflowY: 'hidden',
 };
 
@@ -526,29 +528,30 @@ const readOnlyBox = {
 
 const showPtsBtnStyle = {
     padding: '10px 24px',
-    fontSize: '0.75rem',
+    fontSize: '0.8rem',
     fontWeight: '800',
-    letterSpacing: '1px',
-    border: '2px solid rgba(255,255,255,0.4)',
-    borderRadius: '6px',
-    background: 'rgba(255,255,255,0.05)',
-    color: 'white',
+    letterSpacing: '0.5px',
+    border: '2px solid var(--jl-border)',
+    borderRadius: '51px',
+    background: 'var(--jl-surface)',
+    color: '#000',
     cursor: 'pointer',
     textTransform: 'uppercase',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 const startMatchBtnStyle = {
     padding: '12px 30px',
-    fontSize: '0.85rem',
+    fontSize: '0.9rem',
     fontWeight: '800',
-    letterSpacing: '1px',
-    border: 'none',
-    borderRadius: '6px',
-    background: 'linear-gradient(45deg, #ffd700, #ffaa00)',
+    letterSpacing: '0.5px',
+    border: '2px solid var(--jl-border)',
+    borderRadius: '51px',
+    background: 'var(--jl-highlight)',
     color: '#000',
     cursor: 'pointer',
     textTransform: 'uppercase',
-    boxShadow: '0 4px 15px rgba(255, 204, 0, 0.4)',
+    boxShadow: '0 4px 0 var(--jl-border)',
 };
 
 export default Fixtures;

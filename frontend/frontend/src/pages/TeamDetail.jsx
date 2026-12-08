@@ -191,25 +191,25 @@ const TeamDetail = () => {
 
 // --- STYLES ---
 
-const pageContainer = { minHeight: 'calc(100vh - 90px)', background: '#0f172a', color: 'white', paddingBottom: '40px' };
-const loadingStyle = { height: 'calc(100vh - 90px)', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontSize: '2rem' };
+const pageContainer = { minHeight: 'calc(100vh - 76px)', background: 'transparent', color: 'white', paddingBottom: '40px' };
+const loadingStyle = { height: 'calc(100vh - 76px)', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--jl-accent)', fontSize: '2rem' };
 
-const headerStyle = { position: 'relative', padding: '40px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', overflow: 'hidden' };
-const overlay = { position: 'absolute', inset: 0, background: 'radial-gradient(circle, transparent 20%, #0f172a 100%)', zIndex: 1 };
+const headerStyle = { position: 'relative', padding: '40px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', borderBottom: '2px solid var(--jl-border)', borderTop: '2px solid var(--jl-border)', overflow: 'hidden' };
+const overlay = { position: 'absolute', inset: 0, background: 'radial-gradient(circle, transparent 25%, rgba(0,0,0,0.45) 100%)', zIndex: 1 };
 const logoStyle = { width: '100px', height: '100px', objectFit: 'contain', filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.5))', marginBottom: '10px' };
-const titleStyle = { fontSize: '2.5rem', fontWeight: '900', textTransform: 'uppercase', margin: '0', textShadow: '0 2px 10px rgba(0,0,0,0.5)' };
-const budgetBadge = { marginTop: '15px', display: 'inline-block', background: 'rgba(0,0,0,0.6)', padding: '8px 20px', borderRadius: '30px', border: '1px solid rgba(255,255,255,0.3)', fontWeight: 'bold', fontSize: '1.1rem' };
+const titleStyle = { fontSize: '2.6rem', fontWeight: '900', fontFamily: 'var(--jl-font-display)', textTransform: 'uppercase', margin: '0', letterSpacing: '-0.02em', textShadow: '0 2px 10px rgba(0,0,0,0.5)' };
+const budgetBadge = { marginTop: '15px', display: 'inline-block', background: 'var(--jl-accent)', color: '#000', padding: '8px 22px', borderRadius: '51px', border: '2px solid var(--jl-border)', boxShadow: '0 4px 0 var(--jl-border)', fontWeight: '800', fontSize: '1.05rem' };
 
 const squadContainer = { maxWidth: '1100px', margin: '40px auto', padding: '0 20px' };
-const emptyState = { textAlign: 'center', padding: '40px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', color: '#888', fontSize: '1.2rem' };
+const emptyState = { textAlign: 'center', padding: '40px', background: 'var(--jl-card-bg)', border: '2px solid var(--jl-border)', borderRadius: '18px', color: 'var(--jl-surface)', fontSize: '1.2rem' };
 
-const roleHeaderStyle = { color: '#ffd700', borderLeft: '4px solid #ffd700', paddingLeft: '15px', marginBottom: '15px', fontSize: '1.3rem', textTransform: 'uppercase', fontWeight: '800', letterSpacing: '1px' };
+const roleHeaderStyle = { color: 'var(--jl-accent)', borderLeft: '5px solid var(--jl-highlight)', paddingLeft: '15px', marginBottom: '15px', fontSize: '1.45rem', fontFamily: 'var(--jl-font-display)', textTransform: 'uppercase', fontWeight: '800', letterSpacing: '-0.01em' };
 
 // Table Styles
-const tableWrapper = { borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(20, 30, 48, 0.6)', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', overflowX: 'auto' };
+const tableWrapper = { borderRadius: '16px', border: '2px solid var(--jl-border)', background: 'var(--jl-card-bg)', backdropFilter: 'blur(14px)', boxShadow: '0 8px 0 var(--jl-border)', overflowX: 'auto' };
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
 
-const thStyle = { background: '#1e293b', padding: '12px 15px', textAlign: 'left', color: '#94a3b8', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.5px', borderBottom: '1px solid rgba(255,255,255,0.1)', whiteSpace: 'nowrap' };
+const thStyle = { background: 'rgba(0,0,0,0.55)', padding: '12px 15px', textAlign: 'left', color: 'var(--jl-accent)', textTransform: 'uppercase', fontSize: '0.8rem', letterSpacing: '0.5px', borderBottom: '1.5px solid var(--jl-border)', whiteSpace: 'nowrap' };
 const tdStyle = { padding: '12px 15px', borderBottom: '1px solid rgba(255,255,255,0.05)', verticalAlign: 'middle', fontSize: '0.9rem', whiteSpace: 'nowrap' };
 const tdStat = { ...tdStyle, color: '#ccc', fontFamily: 'monospace', fontSize: '0.85rem', textAlign: 'center' };
 
@@ -226,6 +226,6 @@ const wkBadgeStyle = {
     marginLeft: '5px'
 };
 
-const backButtonStyle = { display: 'inline-block', padding: '10px 20px', background: 'rgba(255,255,255,0.1)', borderRadius: '30px', color: '#aaa', textDecoration: 'none', fontSize: '1rem', transition: 'all 0.3s' };
+const backButtonStyle = { display: 'inline-block', padding: '12px 26px', background: 'var(--jl-surface)', borderRadius: '51px', border: '2px solid var(--jl-border)', boxShadow: '0 4px 0 var(--jl-border)', color: '#000', fontWeight: 700, textDecoration: 'none', fontSize: '1rem', transition: 'all 0.2s' };
 
 export default TeamDetail;
